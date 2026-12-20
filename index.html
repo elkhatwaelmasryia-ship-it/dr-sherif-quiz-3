@@ -2230,7 +2230,7 @@ setTimeout(wire,400);
 </style>
 <script>
 (function(){
-var D=document;
+var D=document, busy=false, t=0;
 function paginate(root){
   if(!root) return 0;
   var made=0;
@@ -2254,8 +2254,6 @@ function paginate(root){
       [].slice.call(nx.querySelectorAll('.stk')).forEach(function(n){ n.parentNode.removeChild(n) });
       page.parentNode.insertBefore(nx, page.nextSibling);
       qs.slice(cut).forEach(function(q){ nb.appendChild(q) });
-      var lab=nx.querySelector('.cap');
-      if(lab) lab.textContent=(lab.textContent||'')+' +';
       made++;
       page=nx;
     }
@@ -2263,14 +2261,13 @@ function paginate(root){
   return made;
 }
 window.__paginate=paginate;
-function run(){ try{ paginate(D.getElementById('sheets')) }catch(e){} }
-var t=0;
-var mo=new MutationObserver(function(){ if(t) return; t=setTimeout(function(){ t=0; run() },120) });
+function run(){ if(busy) return; var s=D.getElementById('sheets'); if(!s) return; busy=true; try{ paginate(s) }catch(e){} setTimeout(function(){ busy=false },600); }
+var mo=new MutationObserver(function(){ if(busy||t) return; t=setTimeout(function(){ t=0; run() },300) });
 function watch(){ var s=D.getElementById('sheets'); if(s&&!s.__pg){ s.__pg=1; mo.observe(s,{childList:true,subtree:true}) } }
-watch(); setInterval(watch,1500);
+watch(); setInterval(watch,2500);
+setTimeout(run,1600);
 var cap=D.getElementById('cap');
-if(cap){ var mo2=new MutationObserver(function(){ if(cap.innerHTML.trim().length) try{ paginate(cap) }catch(e){} }); mo2.observe(cap,{childList:true}) }
-setTimeout(run,1200); setTimeout(run,3000);
+if(cap){ var mo2=new MutationObserver(function(){ if(busy) return; if(cap.innerHTML.trim().length){ busy=true; try{ paginate(cap) }catch(e){} setTimeout(function(){ busy=false },600) } }); mo2.observe(cap,{childList:true}) }
 })();
 </script>
 </body>
