@@ -90,7 +90,7 @@ body:not(.tools) .ctl{display:none!important}
 .car{font:400 1.35em/1.6 Amiri,serif;color:var(--acd)}
 .ft{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--acc);margin-top:1em;padding-top:.6em;font:600 1.4em var(--hf);letter-spacing:.14em;text-transform:uppercase;color:var(--pri)}
 .ft span:last-child{font:700 .8em var(--bf);letter-spacing:.25em}
-.pwby{margin-top:.5em;padding-top:.35em;text-align:center;font:600 8.5px/1.45 Cairo,system-ui,sans-serif;letter-spacing:.04em;color:var(--pri);opacity:.55}
+.pwby{margin-top:.5em;padding-top:.35em;text-align:center;font:600 6.5px/1.45 system-ui,-apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--pri);opacity:.5}
 .pwby span{display:inline-block;margin-inline-start:.45em;font-size:8px;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
 .q .bar{position:absolute;right:0;top:-34px;display:none;gap:4px;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:3px;z-index:6;font:12px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.14)}
 .q:hover .bar,.q:focus-within .bar{display:flex}
@@ -433,10 +433,14 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#C08B4A}
 
 /* sheet height (mobile) */
 @media(max-width:899px){
-  #panel{height:var(--sh)!important;max-height:94vh!important;transition:transform .32s var(--ease),height .18s var(--ease)}
+  #panel{height:var(--sh)!important;max-height:94vh!important;will-change:height;
+    transition:transform .34s var(--ease),height .26s cubic-bezier(.32,.72,0,1)}
+  body.v3drag #panel{transition:transform .34s var(--ease),height 0s}
 }
 #v3sheet-h i{cursor:grab;height:5px;width:44px}
-#v3big,#v3full{flex:none}
+#v3big,#v3full,#v3up,#v3dn{flex:none}
+#v3up,#v3dn{opacity:.9}
+#v3up:active,#v3dn:active{transform:scale(.94)}
 
 /* image dock */
 #imdock{position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:80;
@@ -475,6 +479,17 @@ body.seqp #sheets .q + .q{border-top:1px solid rgba(0,0,0,.16);margin-top:9px;pa
 #v3seprow input{accent-color:var(--v3acc);width:18px;height:18px}
 
 @media print{#imdock,.stk .rstk{display:none!important}}
+
+/* polish: motion + touch */
+html{-webkit-tap-highlight-color:transparent}
+#v3chips .chip{transition:background .18s var(--ease),color .18s var(--ease),transform .14s var(--ease),border-color .18s var(--ease)}
+#v3chips .chip:active{transform:scale(.96)}
+#v3nav button:active{transform:scale(.94)}
+#v3rail button{transition:background .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
+#v3rail button:active{transform:scale(.94)}
+#v3zoom button:active{transform:scale(.94)}
+#v3up,#v3dn,#v3big,#v3full{transition:background .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 </style>
 </head>
@@ -715,7 +730,7 @@ if(t.clp==='top')x+=clh;
 Q.s.forEach((sec,si)=>{x+=`<div class="sec"><div class="sth">${ed(`s.${si}.t`,sec.t,'st')}<div class="ctl bar2">${bt('addq','+ Question',qi,si)}${bt('dels','Delete section',qi,si)}</div></div>`;sec.i.forEach((it,ii)=>{n++;x+=item(qi,si,ii,n)});x+='</div>'});
 x+='<div class="bot">';if(t.clp!=='top')x+=clh;
 if(v('ft'))x+=`<div class="ft">${ed('f.l',Q.f.l)}${ed('f.r',Q.f.r)}</div>`;
-x+='<div class="pwby" dir="rtl">أكاديمية الخطوة المصرية<span>Al Khatwa Academy</span></div>';
+x+='<div class="pwby" dir="ltr">Khatwa Academy</div>';
 return x+'</div>'+Q.k.map((s,i)=>stk(s,i,qi)).join('')+'</div>'}
 function T(){$$('.sheet').forEach(el=>{const t=A.q[+el.dataset.q].t,e=el.style,tp=TPL[t.tpl]||TPL.royal,bn=t.bn||t.pri,nc=t.nc||(t.ns==='plain'?mx(t.acc,'#000000',.6):t.acc);
 el.dataset.tpl=t.tpl;el.dataset.ns=t.ns;
@@ -1515,12 +1530,22 @@ window.V3GUIDES=1;
 
   var sh=$('#v3sheet-h');
   if(sh){
+    var btnUp=el('button','hic','<svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>');
+    btnUp.id='v3up'; btnUp.title='\u0623\u0639\u0644\u0649'; btnUp.setAttribute('aria-label','Up');
+    var btnDn=el('button','hic','<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>');
+    btnDn.id='v3dn'; btnDn.title='\u0623\u0642\u0644'; btnDn.setAttribute('aria-label','Down');
     var btnBig=el('button','hic','<svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>');
     btnBig.id='v3big'; btnBig.title='Resize';
     var btnFull=el('button','hic','<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>');
     btnFull.id='v3full'; btnFull.title='Full screen';
-    sh.insertBefore(btnBig, sh.querySelector('#v3pv'));
-    sh.insertBefore(btnFull, sh.querySelector('#v3pv'));
+    var pv=sh.querySelector('#v3pv');
+    sh.insertBefore(btnDn, pv);
+    sh.insertBefore(btnUp, pv);
+    sh.insertBefore(btnBig, pv);
+    sh.insertBefore(btnFull, pv);
+    function stepH(d){ curH=applyH(curH+d,true) }
+    btnUp.onclick=function(){ stepH(7) };
+    btnDn.onclick=function(){ stepH(-7) };
     btnBig.onclick=function(){
       curH = curH>=60 ? applyH(28,true) : applyH(Math.min(94,curH+16),true);
     };
@@ -1529,18 +1554,32 @@ window.V3GUIDES=1;
     };
     var grip=sh.querySelector('i'), drag=null;
     grip.style.touchAction='none'; grip.style.cursor='grab';
+    var raf=0, pend=0;
+    function paint(){
+      raf=0; curH=applyH(pend,false);
+    }
     grip.addEventListener('pointerdown',function(e){
-      drag={y:e.clientY,h:curH}; grip.setPointerCapture(e.pointerId); e.preventDefault();
+      drag={y:e.clientY,h:curH};
+      D.body.classList.add('v3drag');
+      try{ grip.setPointerCapture(e.pointerId) }catch(err){}
+      e.preventDefault();
     });
     grip.addEventListener('pointermove',function(e){
       if(!drag) return;
       var dy=drag.y-e.clientY;
-      curH=applyH(drag.h+dy/window.innerHeight*100,false);
+      pend=drag.h+dy/window.innerHeight*100;
+      if(!raf) raf=requestAnimationFrame(paint);
+      e.preventDefault();
     });
-    grip.addEventListener('pointerup',function(e){
-      if(drag){ putSize(curTab,Math.round(curH)); drag=null }
-    });
-    grip.addEventListener('pointercancel',function(){ drag=null });
+    function endDrag(){
+      if(!drag) return;
+      if(raf){ cancelAnimationFrame(raf); raf=0; curH=applyH(pend,false) }
+      putSize(curTab,Math.round(curH)); drag=null;
+      D.body.classList.remove('v3drag');
+    }
+    grip.addEventListener('pointerup',endDrag);
+    grip.addEventListener('pointercancel',endDrag);
+    window.addEventListener('blur',endDrag);
   }
   // remember tab
   var _mark=null;
