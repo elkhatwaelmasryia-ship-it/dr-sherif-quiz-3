@@ -2139,7 +2139,7 @@ window.__optimize2=function(qi){
     var bb=body.getBoundingClientRect();
     var bot=el.querySelector('.bot');
     var limit=bot?bot.getBoundingClientRect().top:bb.bottom;
-    var kids=[].slice.call(body.children).filter(function(c){return c.offsetHeight>0});
+    var kids=[].slice.call(body.children).filter(function(c){ if(!c.offsetHeight) return false; var p=getComputedStyle(c).position; return p!=='absolute'&&p!=='fixed' });
     if(!kids.length) return true;
     if(kids[kids.length-1].getBoundingClientRect().bottom > limit-1) return false;
     var wide=[].slice.call(body.querySelectorAll('.q,.ops,.fig,.slot'));
