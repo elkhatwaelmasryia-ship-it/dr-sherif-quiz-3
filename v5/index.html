@@ -664,7 +664,9 @@ html{-webkit-tap-highlight-color:transparent}
 </script>
 <script>
 (function(){try{
-var K='quizstudio-v3',ts=+(localStorage.getItem(K+':ts')||0),THREE=3*24*60*60*1000;
+var K='quizstudio-v3',BV='v5.2',ts=+(localStorage.getItem(K+':ts')||0),THREE=3*24*60*60*1000;
+ var raw=localStorage.getItem(K),old=null;try{old=raw?JSON.parse(raw):null}catch(e){}
+ if(old&&old.__bv!==BV){localStorage.removeItem(K);localStorage.removeItem(K+':bak');localStorage.removeItem(K+':ts');window.__qsNewBuild=1}
 if(ts&&Date.now()-ts>THREE){localStorage.removeItem(K);localStorage.removeItem(K+':bak');localStorage.removeItem(K+':ts');window.__qsExpired=1}
 else if(!ts&&localStorage.getItem(K)){localStorage.setItem(K+':ts',String(Date.now()))}
 }catch(e){}})();
@@ -2550,11 +2552,12 @@ lang2();show(on);window.__sum();
  #sheets .sheet>.wm{z-index:1}
  :root{padding:0!important;background:#fff!important}
  #top,#panel,#tl,#un,#re,#fab,#pvw,#toast,#cap,#start,#imdock,#imbar,#pad,#sumw,#moreT,#nxpad,#fmodal,.tpls,.ctl,.cap,.optw,.hx,.sigw,.bar,.bar2,#v3rail,#v3nav,#v3zoom,#v3start,#v3bg,#v3sheet-h,#lk,#lockbar,#tbar,#dockbar{display:none!important}
- #app,#main,#sheets{display:block!important;margin:0!important;padding:0!important;background:#fff!important;height:auto!important;overflow:visible!important}
- #sheets>.wrap{position:relative!important;display:block!important;width:210mm!important;height:297mm!important;overflow:hidden!important;margin:0!important;padding:0!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important}
+ #app,#main,#sheets{display:block!important;margin:0!important;padding:0!important;background:#fff!important;height:auto!important;overflow:visible!important;line-height:0!important;font-size:0!important}
+ #sheets>.wrap{line-height:normal!important;font-size:initial!important}
+ #sheets>.wrap{position:relative!important;display:block!important;width:210mm!important;height:296.6mm!important;max-height:296.6mm!important;overflow:hidden!important;margin:0!important;padding:0!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important}
  #sheets>.wrap:nth-of-type(n+3){display:none!important}
  #sheets>.wrap:last-of-type{page-break-after:auto!important;break-after:auto!important}
- #sheets>.wrap>.sheet{position:absolute!important;left:0!important;top:0!important;width:210mm!important;height:297mm!important;margin:0!important;zoom:1!important;transform:none!important;box-shadow:none!important;overflow:hidden!important}
+ #sheets>.wrap>.sheet{position:absolute!important;left:0!important;top:0!important;width:210mm!important;height:296.6mm!important;margin:0!important;zoom:1!important;transform:none!important;box-shadow:none!important;overflow:hidden!important}
 }
 </style>
 <script>
@@ -2581,6 +2584,7 @@ D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.cl
 <script>
 (function(){
  var K='quizstudio-v3',D=document,last=null,bak=0;
+ try{A.__bv='v5.2'}catch(e){}
  setInterval(function(){
    try{var s=JSON.stringify(A);if(s!==last){
      if(!bak){var prev=localStorage.getItem(K);if(prev&&prev!==s){localStorage.setItem(K+':bak',prev);bak=1}}
@@ -2605,12 +2609,14 @@ D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.cl
  },1600);
  setTimeout(function(){
    try{
-     var b=A.q[1]; if(!b) return;
-     var txt=JSON.stringify(b.s||[]);
-     if(txt.indexOf('Write this question here')>-1||txt.indexOf('Choice 1')>-1){
-       b.s=JSON.parse(JSON.stringify(A.q[0].s));
-       try{R()}catch(e){} try{fitAll()}catch(e){} try{save()}catch(e){}
+     A.__bv='v5.2';
+     var bad=function(Q){var t=JSON.stringify((Q&&Q.s)||[]);return t.indexOf('Write this question here')>-1||t.indexOf('Choice 1')>-1};
+     var a=A.q[0],b=A.q[1],changed=0;
+     if(a&&b){
+       if(bad(b)&&!bad(a)){b.s=JSON.parse(JSON.stringify(a.s));changed=1}
+       else if(bad(a)&&!bad(b)){a.s=JSON.parse(JSON.stringify(b.s));changed=1}
      }
+     if(changed){try{R()}catch(e){} try{fitAll()}catch(e){} try{save()}catch(e){}}
    }catch(e){}
  },1300);
 })();
