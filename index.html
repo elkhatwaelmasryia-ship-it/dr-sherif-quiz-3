@@ -1170,6 +1170,8 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
  function sweep(){var w=D.getElementById('nsb-wrap'); if(!w)return;
    var t=w.textContent||''; if(/ResizeObserver loop/i.test(t)){ w.style.display='none'; w.innerHTML=''; }
    var b=D.querySelector('.nsb'); if(b&&/ResizeObserver loop/i.test(b.textContent||'')){ b.style.display='none'; b.remove(); }
+   var all=D.body.querySelectorAll('div,section,aside'); for(var i=0;i<all.length;i++){var e=all[i],t=e.textContent||'';
+     if(t.length<220 && t.indexOf('Something stopped')===0 && /ResizeObserver/i.test(t)){ e.remove(); i=-1; } }
  }
  new MutationObserver(function(){ sweep() }).observe(D.documentElement,{childList:true,subtree:true});
  setInterval(sweep,400);
