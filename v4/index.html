@@ -755,7 +755,7 @@ return `<div class="stk${sel&&sel.t==='k'&&sel.q===q&&s.id===sel.id?' on':''}" d
  var st=document.createElement('style'); st.id='bioedge-css';
  st.textContent=[
  '.sheet>.bd{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}',
- '.sheet>.bd svg{position:absolute;display:block;color:var(--acc)}',
+ '.sheet>.bd svg{display:block;color:var(--acc);position:static;width:100%;height:100%}',
  '.sheet>.bd .bdA{left:5px;top:26%;height:22px;width:22px;opacity:.20}',
  '.sheet>.bd .bdB{left:5px;top:60%;height:22px;width:22px;opacity:.20}',
  '.sheet>.bd .bdC{right:5px;bottom:60px;height:26px;width:26px;opacity:.18}',
