@@ -663,6 +663,13 @@ html{-webkit-tap-highlight-color:transparent}
 (function(){function show(m){var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:10px;font:12px/1.5 system-ui;direction:ltr';b.onclick=function(){b.remove()};document.body.appendChild(b)}b.textContent='Something stopped: '+m+' (tap to close)'}window.addEventListener('error',function(e){var m=e.message||'error';if(/ResizeObserver loop/i.test(m))return;show(m)});window.addEventListener('unhandledrejection',function(e){show((e.reason&&e.reason.message)||String(e.reason))});setTimeout(function(){if(!window.__boot)show('The app did not start. Close it and open it again.')},3500)})();
 </script>
 <script>
+(function(){try{
+var K='quizstudio-v3',ts=+(localStorage.getItem(K+':ts')||0),THREE=3*24*60*60*1000;
+if(ts&&Date.now()-ts>THREE){localStorage.removeItem(K);localStorage.removeItem(K+':bak');localStorage.removeItem(K+':ts');window.__qsExpired=1}
+else if(!ts&&localStorage.getItem(K)){localStorage.setItem(K+':ts',String(Date.now()))}
+}catch(e){}})();
+</script>
+<script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T0=()=>({tpl:'royal',pri:'#0A2A24',acc:'#C9A24B',paper:'#FBF8F1',ink:'#1D2B27',af:'Cairo',hf:'Cormorant Garamond',bf:'Manrope',fs:12,qs:15,os:14,min:12,lay:'2',clp:'bottom',clo:'en',ns:'badge',nz:1,nc:'',ls:'a)',fit:1,wm:'DS',wms:44,wmo:8,wmo:12,bs:'double',bw:3,pv:22,ph:30,lh:1.45,qg:.5,bn:'',hc:'',qc:'',sh:{}});
 const D0=()=>({t:T0(),h:{dr:'Dr. Sherif Sobhy',ar:'د. شريف صبحي',g:'3rd Secondary',qz:'Quiz 21 A',sb:'Biology 2027',name:'Name',code:'Code',grp:'Group',mark:'Mark',tot:'5'},
@@ -2557,6 +2564,55 @@ D.querySelectorAll('#sheets .fig[data-f]').forEach(function(im){var r=im.getBoun
 D.addEventListener('input',function(e){if(!e.target||e.target.id!=='dhz')return;var im=curFig();if(!im)return;var p=+e.target.value;var w=im.getBoundingClientRect().width;var h=Math.max(20,Math.round(w*p/100));
 var a=im.dataset.f.split('.');var it=A.q[+a[0]].s[+a[1]].i[+a[2]];it.ih=h;try{R();save()}catch(x){}},true);
 D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('[data-a2="hh"]');if(!b)return;var im=curFig();if(!im)return;var a=im.dataset.f.split('.');var it=A.q[+a[0]].s[+a[1]].i[+a[2]];it.ih=it.ih?0:Math.round(im.getBoundingClientRect().width*0.8);try{R();save()}catch(x){}},true);
+})();
+</script>
+<style>
+#qs-restore{position:fixed;left:8px;right:8px;top:8px;z-index:2147483600;display:flex;align-items:center;gap:8px;
+ background:rgba(12,14,16,.92);color:#f4efe4;border:1px solid rgba(201,162,75,.45);border-radius:12px;
+ padding:8px 10px;font:600 12.5px/1.2 'IBM Plex Sans Arabic',system-ui;box-shadow:0 8px 24px rgba(0,0,0,.35);
+ transition:opacity .5s ease,transform .5s ease}
+#qs-restore.fade{opacity:0;transform:translateY(-8px)}
+#qs-restore span{flex:1}
+#qs-restore button{border:0;border-radius:9px;padding:8px 10px;font:700 12px/1 'IBM Plex Sans Arabic',system-ui;cursor:pointer}
+#qs-restore #qs-reset{background:rgba(201,162,75,.9);color:#191410}
+#qs-restore #qs-close{background:transparent;color:#f4efe4;opacity:.7;padding:8px 6px}
+@media print{#qs-restore{display:none!important}}
+</style>
+<script>
+(function(){
+ var K='quizstudio-v3',D=document,last=null,bak=0;
+ setInterval(function(){
+   try{var s=JSON.stringify(A);if(s!==last){
+     if(!bak){var prev=localStorage.getItem(K);if(prev&&prev!==s){localStorage.setItem(K+':bak',prev);bak=1}}
+     localStorage.setItem(K,s);localStorage.setItem(K+':ts',String(Date.now()));last=s;
+   }}catch(e){}
+ },900);
+ setTimeout(function(){
+   try{
+     var ts=+(localStorage.getItem(K+':ts')||0); if(!ts) return;
+     var w=new Date(ts),p=function(v){return String(v).padStart(2,'0')};
+     var bar=D.createElement('div');bar.id='qs-restore';
+     bar.innerHTML='<span>رجّعنا آخر شغل ليك · '+p(w.getHours())+':'+p(w.getMinutes())+'</span><button id="qs-reset">الحالة الافتراضية</button><button id="qs-close" aria-label="Close">✕</button>';
+     D.body.appendChild(bar);
+     bar.querySelector('#qs-close').onclick=function(){bar.remove()};
+     bar.querySelector('#qs-reset').onclick=function(){
+       if(!confirm('نرجع الورقة للحالة الافتراضية؟'))return;
+       try{localStorage.removeItem(K);localStorage.removeItem(K+':bak');localStorage.removeItem(K+':ts')}catch(e){}
+       location.reload();
+     };
+     setTimeout(function(){if(bar.isConnected){bar.classList.add('fade');setTimeout(function(){if(bar.isConnected)bar.remove()},1200)}},9000);
+   }catch(e){}
+ },1600);
+ setTimeout(function(){
+   try{
+     var b=A.q[1]; if(!b) return;
+     var txt=JSON.stringify(b.s||[]);
+     if(txt.indexOf('Write this question here')>-1||txt.indexOf('Choice 1')>-1){
+       b.s=JSON.parse(JSON.stringify(A.q[0].s));
+       try{R()}catch(e){} try{fitAll()}catch(e){} try{save()}catch(e){}
+     }
+   }catch(e){}
+ },1300);
 })();
 </script>
 </body>
