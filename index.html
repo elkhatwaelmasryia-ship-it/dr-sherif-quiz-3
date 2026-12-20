@@ -1669,15 +1669,16 @@ window.V3GUIDES=1;
       var ta=fi.querySelector('textarea[data-f]'); if(!ta) return;
       if(fi.querySelector('.hrow')) return;
       var path=ta.dataset.f; // s.S.I.q
-      var p=path.split('.'); if(p.length!==4) return;
-      var it=null; try{ it=A.q[A.act].s[+p[1]].i[+p[2]] }catch(e){ return }
+      var p=path.split('.'); if(p.length<4||p[p.length-1]!=='q') return;
+      var si=+p[1], ii=+p[p.length-2];
+      var it=null; try{ it=A.q[A.act].s[si].i[ii] }catch(e){ return }
       if(!it||it.k!=='e') return;
       var row=el('div','hrow');
       row.innerHTML='<span>\u0627\u0631\u062a\u0641\u0627\u0639 \u0627\u0644\u0625\u062c\u0627\u0628\u0629</span><input type="range" min="0" max="260" step="10" value="'+(it.h||0)+'"><b>'+(it.h||0)+'px</b>';
       var rng=row.querySelector('input'), lab=row.querySelector('b');
       rng.oninput=function(){
         it.h=+rng.value; lab.textContent=it.h+'px';
-        var d=$('#sheets .q[data-qi="'+(p[1])+'-'+(p[2])+'"] .ops')||null;
+        
         render(); save();
       };
       fi.appendChild(row);
