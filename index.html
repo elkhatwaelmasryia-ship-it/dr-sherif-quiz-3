@@ -2271,6 +2271,7 @@ function paginate(root){
       [].slice.call(hdr.querySelectorAll('.q')).forEach(function(q){ q.parentNode.removeChild(q) });
       b.body.appendChild(hdr);
       qs.slice(k).forEach(function(q){ hdr.appendChild(q) });
+      secs.slice(1).forEach(function(s){ b.body.appendChild(s) });
       made++; did=true; break;
     }
     if(!did) break;
