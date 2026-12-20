@@ -254,6 +254,9 @@ html,body{background:none}:root{padding:0}
 #imbar button[data-x="del"]{color:#ff8f8f}
 @media print{#imframe,#imbar{display:none!important}}
 
+.imguide{position:fixed;background:#C08B4A;opacity:.85;display:none;z-index:9998;pointer-events:none}
+@media print{.imguide{display:none!important}}
+
 /* ================= v3 shell ================= */
 :root{
   --v3bg:#131210; --v3surf:#1B1916; --v3surf2:#221F1A; --v3line:#302C25;
@@ -1159,6 +1162,38 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
     bar.style.top=top+'px'; bar.style.left=left+'px';
   }
 
+  var gv=null,gh=null;
+  function guides(){
+    if(gv) return;
+    gv=D.createElement('i'); gv.id='imgv'; gv.className='imguide';
+    gh=D.createElement('i'); gh.id='imgh'; gh.className='imguide';
+    D.body.appendChild(gv); D.body.appendChild(gh);
+  }
+  function guide(which,on,x,y){
+    if(!window.V3GUIDES){ return }
+    guides();
+    var el=which==='v'?gv:gh;
+    if(!on){ el.style.display='none'; return }
+    el.style.display='block';
+    if(which==='v'){ el.style.left=x+'px'; el.style.top='0px'; el.style.width='1px'; el.style.height='100vh' }
+    else { el.style.top=y+'px'; el.style.left='0px'; el.style.height='1px'; el.style.width='100vw' }
+  }
+  function snap(d,tx,ty){
+    if(!window.V3GUIDES) return {tx:tx,ty:ty};
+    var p=6, sr=d.sr, L=sr.left+p, R=sr.right-p, C=sr.left+sr.width/2;
+    var il=d.bx+tx*d.s, ir=il+d.bw, ic=il+d.bw/2, T=sr.top+p, B=sr.bottom-p;
+    var hit=function(a,b){ return Math.abs(a-b)<=p };
+    var done=false;
+    if(hit(il,L)){ tx+=(L-il)/d.s; guide('v',1,L); done=true }
+    else if(hit(ir,R)){ tx+=(R-ir)/d.s; guide('v',1,R); done=true }
+    else if(hit(ic,C)){ tx+=(C-ic)/d.s; guide('v',1,C); done=true }
+    if(!done) guide('v',0);
+    var it=d.by+ty*d.s, ib=it+d.bh, done2=false;
+    if(hit(it,T)){ ty+=(T-it)/d.s; guide('h',1,0,T); done2=true }
+    else if(hit(ib,B)){ ty+=(B-ib)/d.s; guide('h',1,0,B); done2=true }
+    if(!done2) guide('h',0);
+    return {tx:tx,ty:ty};
+  }
   function onDown(e){
     var t=e.target;
     var h=t.closest&&t.closest('#imframe i[data-h]');
@@ -1193,6 +1228,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
     var minY=(sr.top+p-d.by)/d.s, maxY=(sr.bottom-p-(d.by+d.bh))/d.s;
     var tx=Math.max(minX,Math.min(maxX,d.tx+dx));
     var ty=Math.max(minY,Math.min(maxY,d.ty+dy));
+    var sn=snap(d,tx,ty); tx=sn.tx; ty=sn.ty;
     d.img.style.transform='translate('+tx+'px,'+ty+'px)';
     d.it.tx=Math.round(tx); d.it.ty=Math.round(ty); d.it.ial=null;
     sync();
@@ -1203,6 +1239,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
     window.removeEventListener('pointerup',onUp);
     window.removeEventListener('pointercancel',onUp);
     if(drag||rz){ drag=null; rz=null; try{save()}catch(e){}; sync() }
+    guide('v',0); guide('h',0);
   }
 
   function startResize(e,h){
@@ -1451,6 +1488,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
 
 </script>
 <script>
+window.V3GUIDES=1;
 /* ===== v3 extras: sheet sizing, image dock, sticker rotate, item height, separators ===== */
 (function(){
   if(window.__V3X) return; window.__V3X=1;
@@ -1570,7 +1608,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   }
   function nudge(dx,dy){
     var it=itemOf(curF); if(!it) return;
-    it.tx=(it.tx||0)+dx; it.ty=(it.ty||0)+dy;
+    it.tx=(it.tx||0)+dx; it.ty=(it.ty||0)+dy; it.ial=null;
     render(); save();
   }
   function align(m){
