@@ -1534,11 +1534,13 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   D.body.appendChild(dock);
 
   var curF=null;
-  function selFig(){ var e=$('#sheets .fig.on'); return e&&e.dataset.f?e:null }
+  D.addEventListener('click',function(e){
+    var f=e.target.closest('#sheets .fig[data-f]');
+    if(f){ curF=f.dataset.f; setTimeout(sync,60) }
+  },true);
+  function frameOn(){ var fr=D.getElementById('imframe'); return !!(fr && fr.style.display==='block') }
   function sync(){
-    var f=selFig();
-    if(!f){ dock.hidden=true; curF=null; return }
-    curF=f.dataset.f;
+    if(!curF || !frameOn()){ dock.hidden=true; return }
     var it=itemOf(curF), sh=sheetOf(curF); if(!it||!sh){ dock.hidden=true; return }
     var pw=paperW(sh)||794;
     var pct=Math.round((it.iw||170)/pw*100);
