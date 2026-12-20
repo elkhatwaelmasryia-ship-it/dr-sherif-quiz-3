@@ -372,7 +372,7 @@ body.open #v3bg{opacity:1;pointer-events:auto}
 
 
 /* --- pass 2 fixes --- */
-.optw{display:none!important}
+
 .bt.p{background:var(--v3acc)!important;border-color:var(--v3acc)!important;color:#191410!important;font-weight:600}
 .bt.on{background:var(--v3acc2)!important;border-color:var(--v3acc2)!important;color:#191410!important}
 #v3zoom{left:14px;right:auto;transform:none;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
@@ -396,6 +396,32 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#C08B4A}
 #v3sheet-h{flex-direction:row!important;align-items:center;gap:8px;padding:10px 0 8px}
 #v3sheet-h i{position:absolute;left:50%;transform:translateX(-50%);top:6px}
 #v3sheet-h b{margin:0}
+
+/* canvas pill extras */
+#v3zoom button svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#v3zoom .vsep{width:1px;height:18px;background:var(--v3line);margin:0 4px;display:inline-block}
+#v3zoom .vbtn{width:30px;font-weight:600}
+#v3zoom .vbtn.on{background:var(--v3surf2);color:var(--v3acc2)}
+#v3zoom [data-do2]{width:32px;height:32px;display:flex;align-items:center;justify-content:center}
+/* sheet header chips */
+#v3sheet-h{flex-wrap:wrap;row-gap:6px}
+#v3chips{display:flex;gap:6px;overflow-x:auto;width:100%;padding:2px 0 4px;scrollbar-width:none}
+#v3chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--v3line);background:transparent;color:var(--v3dim);border-radius:999px;
+ padding:6px 12px;font:500 11.5px 'IBM Plex Sans Arabic',system-ui;cursor:pointer;transition:all .18s var(--ease)}
+.chip.on{background:var(--v3surf2);color:var(--v3acc2);border-color:#4A4238}
+.hic{border:1px solid var(--v3line);background:transparent;color:var(--v3dim);border-radius:10px;width:32px;height:30px;
+ display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.hic svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none}
+#v3sheet-h .v3lang{margin-inline-start:auto}
+#v3lang2{margin-inline-start:0!important}
+/* Optimize row under each paper, new language */
+.optw{display:flex;justify-content:center;gap:8px;margin:6px 0 2px}
+.optw button{border-radius:999px!important;border:1px solid var(--v3line)!important;background:var(--v3surf)!important;
+ color:var(--v3dim)!important;font:500 11.5px 'IBM Plex Sans Arabic',system-ui!important;padding:7px 16px!important;min-height:0!important}
+.optw button:hover{color:var(--v3tx)!important;border-color:#4A4238!important}
+.optw button.bt.p{background:var(--v3acc)!important;border-color:var(--v3acc)!important;color:#191410!important;font-weight:600!important}
+@media(max-width:899px){#v3zoom{gap:0;padding:4px}#v3zoom button{width:30px;height:30px}#v3zoom .fit{width:auto;padding:0 10px}}
 
 </style>
 </head>
@@ -1236,12 +1262,26 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
 
   /* ---- zoom pill ---- */
   var zp=el('div',''); zp.id='v3zoom';
-  zp.innerHTML='<button data-z="-">−</button><button class="fit" data-z="0">Fit</button><button data-z="+">+</button>';
+  zp.innerHTML=
+     '<button data-do2="un" title="Undo">'+svg(I.undo)+'</button>'
+    +'<button data-do2="re" title="Redo">'+svg(I.redo)+'</button>'
+    +'<i class="vsep"></i>'
+    +'<button data-v="both" class="vbtn" data-en="All" data-ar="الكل">الكل</button>'
+    +'<button data-v="0" class="vbtn" data-en="A" data-ar="أ">أ</button>'
+    +'<button data-v="1" class="vbtn" data-en="B" data-ar="ب">ب</button>'
+    +'<i class="vsep"></i>'
+    +'<button data-z="-">−</button><button class="fit" data-z="0">Fit</button><button data-z="+">+</button>';
 
   var bg=el('div',''); bg.id='v3bg';
 
   /* ---- sheet header ---- */
-  var sh=el('div',''); sh.id='v3sheet-h'; sh.innerHTML='<i></i><b>Design</b><button class="v3lang" id="v3lang2">English</button>';
+  var sh=el('div',''); sh.id='v3sheet-h';
+  sh.innerHTML='<i></i><b>Design</b>'
+   +'<button class="hic" id="v3pv" title="Preview">'+svg(I.eye)+'</button>'
+   +'<button class="v3lang" id="v3lang2">English</button>'
+   +'<div id="v3chips"></div>';
+  var CHIPS=[['1','Designs','التصميمات'],['2','Text','النص'],['3','Style','التنسيق'],['4','Page','الصفحة'],['5','Add','إضافة'],['7','Fields','الحقول'],['6','Export','تصدير']];
+  sh.querySelector('#v3chips').innerHTML=CHIPS.map(function(x){return '<button class="chip" data-tab="'+x[0]+'" data-en="'+x[1]+'" data-ar="'+x[2]+'">'+x[2]+'</button>'}).join('');
 
   var panel=D.getElementById('panel');
   var app=D.getElementById('app');
@@ -1253,6 +1293,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   function mark(n){
     [].forEach.call(rail.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.dataset.tab==String(n))});
     [].forEach.call(nav.querySelectorAll('[data-nav]'),function(b){b.classList.toggle('on',b.dataset.nav==String(n))});
+    [].forEach.call(sh.querySelectorAll('.chip'),function(b){b.classList.toggle('on',b.dataset.tab==String(n))});
     if(ST[n]) sh.querySelector('b').textContent=AR?ST[n][1]:ST[n][0];
   }
   function openSheet(n){
@@ -1262,6 +1303,10 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   }
   function closeSheet(){ D.body.classList.remove('open'); mark(0) }
 
+  sh.addEventListener('click',function(e){
+    var c=e.target.closest('.chip'); if(c){ openSheet(c.dataset.tab); return }
+    if(e.target.closest('#v3pv')) click('pv');
+  });
   rail.addEventListener('click',function(e){
     var b=e.target.closest('.rbtn'); if(!b) return;
     if(b.dataset.tab){ openSheet(b.dataset.tab); return }
@@ -1277,10 +1322,17 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   });
   zp.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.do2){ click(b.dataset.do2==='un'?'un':'re'); return }
+    if(b.dataset.v!=null){ var vb=D.querySelector('#vw button[data-v="'+b.dataset.v+'"]'); if(vb) vb.click(); syncView(); return }
     var z=b.dataset.z;
     var src=D.querySelector('#zm button[data-z="'+(z==='-'?'-':z==='+'?'+':'0')+'"]');
     if(src) src.click();
   });
+  function syncView(){
+    var on=D.querySelector('#vw button.on');
+    var v=on?on.dataset.v:'both';
+    [].forEach.call(zp.querySelectorAll('.vbtn'),function(b){ b.classList.toggle('on',b.dataset.v===v) });
+  }
   bg.addEventListener('click',closeSheet);
   D.addEventListener('keydown',function(e){ if(e.key==='Escape') closeSheet() });
 
@@ -1335,7 +1387,8 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
     var c2=e.target.closest('#lg,[data-do="lg"]');
     if(c2) setTimeout(v3tr,40);
   });
-  v3tr();
+  v3tr(); syncView();
+  setInterval(syncView,1200);
 
   /* ---- default open on desktop ---- */
   function sync(){
