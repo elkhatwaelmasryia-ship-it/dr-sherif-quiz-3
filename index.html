@@ -1164,6 +1164,16 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
 
 </script>
 <script>
+
+/* kill the benign ResizeObserver banner */
+(function(){var D=document;
+ function sweep(){var w=D.getElementById('nsb-wrap'); if(!w)return;
+   var t=w.textContent||''; if(/ResizeObserver loop/i.test(t)){ w.style.display='none'; w.innerHTML=''; }
+   var b=D.querySelector('.nsb'); if(b&&/ResizeObserver loop/i.test(b.textContent||'')){ b.style.display='none'; b.remove(); }
+ }
+ new MutationObserver(function(){ sweep() }).observe(D.documentElement,{childList:true,subtree:true});
+ setInterval(sweep,400);
+})();
 (function(){if(window.__V3ERR)return;window.__V3ERR=1;
   window.addEventListener('error',function(e){var m=(e&&e.message)||'';if(/ResizeObserver loop/.test(m)){e.stopImmediatePropagation();e.preventDefault();return false}},true);
   window.addEventListener('unhandledrejection',function(e){var m=(e&&e.reason&&e.reason.message)||'';if(/ResizeObserver loop/.test(m)){e.stopImmediatePropagation();e.preventDefault()}},true);
