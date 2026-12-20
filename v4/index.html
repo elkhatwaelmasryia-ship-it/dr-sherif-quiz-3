@@ -852,8 +852,9 @@ if(t.fit!==0&&over()>1){var lhv=parseFloat(el.style.getPropertyValue('--lh'))||1
  if(over()>1)el.classList.add('dense')}
 if(t.fit!==0){var up=0;while(over()<-34&&sc<1.35&&up<80){sc=Math.min(1.35,+(sc+.02).toFixed(3));el.style.setProperty('--sc',sc);up++}
  if(over()>1){var dn=0;while(over()>1&&sc>fl&&dn<60){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc);dn++}}}
-return{ok:over()<=1,fs:Math.round(t.qs*sc*10)/10}}
-function fitAll(){const st=[];$$('.sheet').forEach(el=>{const z=el.style.zoom;el.style.zoom=1;const r=fit(el);el.style.zoom=z;st[+el.dataset.q]=r;const c=el.parentNode.querySelector('.cap');if(c)c.textContent=L('Model')+' '+('ABCD'[+el.dataset.q]||(+el.dataset.q+1))+' · A4 '+(r.ok?'✓ · '+r.fs+'px':'⚠ '+L('Too long for one page'))});
+var cutN=0;(function(){var qq=el.querySelectorAll('.body .q'),lim=b.getBoundingClientRect().top;for(var i=0;i<qq.length;i++){if(qq[i].getBoundingClientRect().bottom>lim+1)cutN++}})();
+return{ok:over()<=1,fs:Math.round(t.qs*sc*10)/10,cut:cutN}}
+function fitAll(){const st=[];$$('.sheet').forEach(el=>{const z=el.style.zoom;el.style.zoom=1;const r=fit(el);el.style.zoom=z;st[+el.dataset.q]=r;const c=el.parentNode.querySelector('.cap');if(c)c.textContent=L('Model')+' '+('ABCD'[+el.dataset.q]||(+el.dataset.q+1))+' · A4 '+(r.ok?'✓ · '+r.fs+'px':'⚠ '+L('Too long for one page')+(r.cut?' · '+r.cut+' ⤵':''))});
 const r=st[A.act];$('#fitst').textContent=r?(r.ok?'✓ A4':'⚠ '+L('Too long for one page')):'';try{decorate()}catch(e){}}
 let ft;const fitSoon=()=>{clearTimeout(ft);ft=setTimeout(()=>{fitAll();Z()},350)};
 function R(){const vis=A.view==='both'?A.q.map((_,i)=>i):[Math.max(0,Math.min(+A.view||0,A.q.length-1))];$('#sheets').className=A.view==='both'?'both':'';
