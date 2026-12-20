@@ -529,10 +529,22 @@ html{-webkit-tap-highlight-color:transparent}
  #sheets .bar2{display:none!important}
 }
 .mk{min-height:0!important;display:flex;flex-direction:column}
-.mv{min-height:46px!important}
-.fld .fr{min-height:26px}
+.mv{min-height:34px!important}
+.fld .fr{height:auto!important;min-height:24px!important;flex:0 0 auto}
+.fld .fr b{height:auto!important;min-height:15px!important}
 .meta{align-items:stretch}
-.fld{display:flex;flex-direction:column;justify-content:space-between}
+.fld{display:flex;flex-direction:column;justify-content:flex-start!important;gap:2px}
+</style>
+<style id="v5dense">
+#sheets .sheet.dense .sec{margin-top:.35em!important}
+#sheets .sheet.dense .sth{margin-bottom:.2em!important}
+#sheets .sheet.dense .q{padding-bottom:.1em!important}
+#sheets .sheet.dense .ft{margin-top:.3em!important;padding-top:.25em!important}
+#sheets .sheet.dense .body .slot{height:auto!important}
+#sheets .sheet.dense .body .q{margin-bottom:.15em!important}
+#sheets .sheet.dense{padding-top:18px!important;padding-bottom:10px!important}
+#sheets .sheet.dense .body .sec:first-child{margin-top:0!important}
+#sheets .sheet.dense .meta{margin-top:6px!important}
 </style>
 </head>
 <body>
@@ -798,6 +810,10 @@ function decorate(){$$('.sheet').forEach(function(el){
  [L,R].forEach(function(n){n.style.top=top+'px';n.style.height=hgt+'px';
   n.style.webkitMaskImage=BDU.h; n.style.maskImage=BDU.h;});
  L.style.left='3px'; R.style.right='3px';
+ var meta=el.querySelector('.meta'), fld=el.querySelector('.fld');
+ if(meta&&fld){var nf=fld.querySelectorAll('.fr').length; if(nf)meta.style.height=Math.max(66,nf*24+12)+'px';}
+ var ft=el.querySelector('.ft');
+ if(ft&&ft.lastElementChild){var pn=String(+el.dataset.q+1);ft.lastElementChild.textContent=ft.lastElementChild.textContent.replace(/\d+(?![^\d]*\d)/,pn);}
  var wm=el.querySelector('.wm');
  if(wm){wm.style.fontSize=Math.round(sr.width*0.36)+'px';wm.style.opacity=(t.wmo==null?12:t.wmo)/100;}
  var C=null, M=null;
@@ -827,8 +843,13 @@ Object.entries(V).forEach(([k,v])=>e.setProperty('--'+k,v));
 e.border=t.bs==='none'?'0':`${t.bw}px solid ${t.pri}`;e.boxShadow='none';e.padding=`${t.pv}px ${t.ph}px`;
 const w=el.querySelector('.wm');if(w)w.textContent=t.wm});try{decorate()}catch(e){}}
 function fit(el){const t=A.q[+el.dataset.q].t,b=el.querySelector('.bot');if(!b)return{ok:true,fs:t.qs};let sc=1;el.style.setProperty('--sc',1);
-const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.min(1,Math.max(.26,7/t.qs));
+const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.max(.26,8.5/t.qs);
 if(t.fit!==0)while(over()>-12&&sc>fl+.001){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc)}
+if(t.fit!==0&&over()<=1)el.classList.remove('dense');
+if(t.fit!==0&&over()>1){var lhv=parseFloat(el.style.getPropertyValue('--lh'))||1.45,qgv=parseFloat(el.style.getPropertyValue('--qg'))||.5;
+ while(over()>1&&qgv>.15){qgv=+(qgv-.1).toFixed(2);el.style.setProperty('--qg',qgv+'em')}
+ while(over()>1&&lhv>1.24){lhv=+(lhv-.05).toFixed(2);el.style.setProperty('--lh',lhv)}
+ if(over()>1)el.classList.add('dense')}
 if(t.fit!==0){var up=0;while(over()<-34&&sc<1.35&&up<80){sc=Math.min(1.35,+(sc+.02).toFixed(3));el.style.setProperty('--sc',sc);up++}
  if(over()>1){var dn=0;while(over()>1&&sc>fl&&dn<60){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc);dn++}}}
 return{ok:over()<=1,fs:Math.round(t.qs*sc*10)/10}}
