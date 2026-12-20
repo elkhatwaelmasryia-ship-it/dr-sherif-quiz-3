@@ -447,8 +447,8 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:#C08B4A}
 <label class="f" data-for="txt bub"><span>Text size</span><input type="range" id="o-fs" min="8" max="60"></label><label class="f" data-for="color"><span>Color</span><input type="color" id="o-c"></label>
 <label class="f" data-for="f"><span>Side</span><select id="o-p"><option value="r">Right</option><option value="l">Left</option><option value="b">Below</option><option value="t">Above</option></select></label><label class="f" data-for="f"><span>Rounded corners</span><input type="range" id="o-rd" min="0" max="40"></label>
 <label class="ck" data-for="f"><input type="checkbox" id="o-bd"><span>Border</span></label></div>
-<div class="row" data-for="k"><button class="b" data-so="front">Bring forward</button><button class="b" data-so="back">Send back</button><button class="b" data-so="dup">Copy</button><button class="b" data-so="anc">Pin top/bottom</button><button class="b" data-so="del">Delete</button></div>
-<div class="row" data-for="f"><button class="b" data-so="free">Move freely</button><button class="b" data-so="rm">Delete</button></div></div></div>
+<div class="row" data-for="k"><button class="b" data-so="front">Bring forward</button><button class="b" data-so="back">Send back</button><button class="b" data-so="dup">Copy</button><button class="b" data-so="anc">Pin top/bottom</button><button class="b" data-so="del">'+F('Delete','حذف')+'</button></div>
+<div class="row" data-for="f"><button class="b" data-so="free">Move freely</button><button class="b" data-so="rm">'+F('Delete','حذف')+'</button></div></div></div>
 
 <div class="tp" data-tp="6">
 <p><span>You are editing:</span> <b id="edn"></b> <span id="fitst"></span></p>
@@ -695,7 +695,7 @@ $('#vw').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b
 $('#zm').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;A.zm=z==='0'?1:Math.max(.4,Math.min(3,(A.zm||1)*(z==='+'?1.25:.8)));Z();save()});
 $('#tl').onclick=()=>{A.tools=A.tools===false;R();save()};
 $('#ct').onclick=()=>{document.body.classList.toggle('open');Z()};
-$('#lg').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('qs-lang',lang)}catch(e){}tr();sync();fitAll()};
+$('#lg').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('qs-lang',lang)}catch(e){}tr();sync();fitAll();try{if(document.querySelector('.tp[data-tp="7"]').classList.contains('on'))buildFields()}catch(e){}};
 const ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh'];
 const secKind=sc=>sc.k||(sc.i[0]&&sc.i[0].k)||'m';
 const newItem=k=>k==='e'?{k:'e',q:'New essay question ?',o:['Part 1'],slot:1}:{k:'m',q:'New question ?',o:['Choice 1','Choice 2','Choice 3','Choice 4']};
@@ -907,19 +907,20 @@ function keySheet(qi){var Q=A.q[qi],n=0,rows='';
  Q.s.forEach(function(sec){sec.i.forEach(function(it){n++;if(it.k!=='m')return;
   rows+='<div class="krow"><b>'+n+'</b><span>'+((it.c!=null&&it.c>=0)?lt(it.c,Q.t.ls):'—')+'</span></div>'})});
  return '<div class="sheet keysheet" data-q="'+qi+'"><div class="band"><div class="bt1"><div><div class="dr">Answer key</div><div class="ar" dir="rtl">مفتاح الإجابة</div></div></div><div class="bt2"><span>'+hEsc(hPlain(Q.h.g))+'</span><span>'+hEsc(hPlain(Q.h.qz))+'</span><span>'+hEsc(hPlain(Q.h.sb))+'</span></div></div><div class="kgrid">'+rows+'</div></div>'}
+function F(en,ar){return lang==='ar'?ar:en}
 function buildFields(){var box=document.getElementById('fields');if(!box)return;
  var Q=A.q[A.act],n=0,h='';
- h+='<div class="fsec"><label class="f"><span>Quiz title</span><input data-f="h.qz" value="'+hEscA(hPlain(Q.h.qz))+'"></label>'
-  +'<label class="f"><span>Subject line</span><input data-f="h.sb" value="'+hEscA(hPlain(Q.h.sb))+'"></label>'
-  +'<label class="f"><span>Grade</span><input data-f="h.g" value="'+hEscA(hPlain(Q.h.g))+'"></label></div>';
+ h+='<div class="fsec"><label class="f">'+F('Quiz title','عنوان الكويز')+'<input data-f="h.qz" value="'+hEscA(hPlain(Q.h.qz))+'"></label>'
+  +'<label class="f">'+F('Subject line','سطر المادة')+'<input data-f="h.sb" value="'+hEscA(hPlain(Q.h.sb))+'"></label>'
+  +'<label class="f">'+F('Grade','الصف')+'<input data-f="h.g" value="'+hEscA(hPlain(Q.h.g))+'"></label></div>';
  Q.s.forEach(function(sec,si){
-  h+='<div class="fsec"><label class="f"><span>Section '+(si+1)+' title</span><input data-f="s.'+si+'.t" value="'+hEscA(hPlain(sec.t))+'"></label>';
+  h+='<div class="fsec"><label class="f">'+F('Section '+(si+1)+' title','عنوان القسم '+(si+1))+'<input data-f="s.'+si+'.t" value="'+hEscA(hPlain(sec.t))+'"></label>';
   sec.i.forEach(function(it,ii){n++;
-   h+='<div class="fitem"><label class="f"><span>'+(it.k==='m'?'Question ':'Essay ')+n+'</span><textarea rows="2" data-f="s.'+si+'.i.'+ii+'.q">'+hEsc(hPlain(it.q))+'</textarea></label>';
+   h+='<div class="fitem"><label class="f"><span>'+F(it.k==='m'?'Question ':'Essay ',it.k==='m'?'سؤال ':'مقالي ')+n+'</span><textarea rows="2" data-f="s.'+si+'.i.'+ii+'.q">'+hEsc(hPlain(it.q))+'</textarea></label>';
    it.o.forEach(function(o,oi){
     h+='<div class="frow"><input data-f="s.'+si+'.i.'+ii+'.o.'+oi+'" value="'+hEscA(hPlain(o))+'">'+(it.k==='m'?'<button type="button" class="fk'+(it.c===oi?' on':'')+'" data-fc="'+si+'.'+ii+'.'+oi+'" aria-label="Correct answer">✓</button>':'')+'</div>'});
-   h+='<div class="row"><button type="button" class="b" data-fa="addchoice" data-s="'+si+'" data-i="'+ii+'">+ choice</button>'
-     +'<button type="button" class="b" data-fa="delitem" data-s="'+si+'" data-i="'+ii+'">Delete</button></div></div>'});
+   h+='<div class="row"><button type="button" class="b" data-fa="addchoice" data-s="'+si+'" data-i="'+ii+'">'+F('+ choice','+ اختيار')+'</button>'
+     +'<button type="button" class="b" data-fa="delitem" data-s="'+si+'" data-i="'+ii+'">'+F('Delete','حذف')+'</button></div></div>'});
   h+='<div class="row"><button type="button" class="b" data-fa="addq" data-s="'+si+'">+ question</button>'
     +'<button type="button" class="b" data-fa="dels" data-s="'+si+'">Delete section</button></div></div>'});
  box.innerHTML=h}
