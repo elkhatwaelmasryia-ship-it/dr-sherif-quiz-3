@@ -1880,6 +1880,14 @@ D.addEventListener('pointerup',function(){
 D.addEventListener('pointercancel',function(){ drag=null; resz=null; lockHold=null; busy=false });
 
 /* ---------- smooth rotation (replaces the old re-render loop) ---------- */
+function exclusiveRot(){
+  qa('#sheets .stk .rstk').forEach(function(n){
+    if(n.__own) return;
+    var c=n.cloneNode(true); c.__own=1;
+    if(n.parentNode) n.parentNode.replaceChild(c,n);
+  });
+}
+setInterval(exclusiveRot,400); setTimeout(exclusiveRot,600);
 D.addEventListener('pointerdown',function(e){
   var h=e.target.closest&&e.target.closest('#sheets .stk .rstk');
   if(!h) return;
