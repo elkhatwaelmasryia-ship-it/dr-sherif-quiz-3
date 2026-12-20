@@ -387,6 +387,15 @@ body.open #v3bg{opacity:1;pointer-events:auto}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:#C08B4A}
 #panel .tp.on,#panel p,#panel label.f span{text-align:start}
 #v3sheet-h b{font-family:"IBM Plex Sans Arabic",system-ui}
+#v3start h1 .acc{color:var(--v3acc2);font-style:normal}
+.v3lang{position:absolute;top:18px;inset-inline-end:18px;border:1px solid var(--v3line);background:var(--v3surf);
+  color:var(--v3dim);border-radius:999px;padding:7px 14px;font:500 11.5px 'IBM Plex Sans Arabic',system-ui;cursor:pointer;
+  letter-spacing:.02em;transition:color .18s var(--ease),border-color .18s var(--ease)}
+.v3lang:hover{color:var(--v3tx);border-color:#4A4238}
+#v3lang2{position:static;margin-inline-start:auto;padding:5px 11px;font-size:11px}
+#v3sheet-h{flex-direction:row!important;align-items:center;gap:8px;padding:10px 0 8px}
+#v3sheet-h i{position:absolute;left:50%;transform:translateX(-50%);top:6px}
+#v3sheet-h b{margin:0}
 
 </style>
 </head>
@@ -1231,7 +1240,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   var bg=el('div',''); bg.id='v3bg';
 
   /* ---- sheet header ---- */
-  var sh=el('div',''); sh.id='v3sheet-h'; sh.innerHTML='<i></i><b>Design</b>';
+  var sh=el('div',''); sh.id='v3sheet-h'; sh.innerHTML='<i></i><b>Design</b><button class="v3lang" id="v3lang2">English</button>';
 
   var panel=D.getElementById('panel');
   var app=D.getElementById('app');
@@ -1284,7 +1293,8 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
    +'<button class="v3card" data-act="cont"><span class="ic">'+svg(I.paper)+'</span><span class="t"><b data-en="Continue where you left off" data-ar="كمّل من حيث ما وقفت">Continue where you left off</b><span data-en="Your last paper is saved on this device" data-ar="آخر ورقة محفوظة على الجهاز ده">Your last paper is saved on this device</span></span></button>'
    +'<button class="v3card" data-act="file"><span class="ic">'+svg(I.save)+'</span><span class="t"><b data-en="Open a saved file" data-ar="افتح ملف محفوظ">Open a saved file</b><span data-en="Restore a JSON backup" data-ar="استرجع نسخة JSON محفوظة">Restore a JSON backup</span></span></button>'
    +'</div>'
-   +'<div class="foot">Dr. Sherif Sobhy &nbsp;·&nbsp; <b>Zeyad Elshiekh</b></div>';
+   +'<div class="foot">Dr. Sherif Sobhy &nbsp;·&nbsp; <b>Zeyad Elshiekh</b></div>'
+   +'<button class="v3lang v3lang-start" id="v3lang1">English</button>';
   D.body.appendChild(start);
   function endStart(){ start.classList.add('gone'); setTimeout(function(){ if(start.parentNode)start.parentNode.removeChild(start) },400) }
   start.addEventListener('click',function(e){
@@ -1310,7 +1320,8 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
       else e.textContent=t;
     });
     var h=D.getElementById('v3h1');
-    if(h) h.innerHTML=ar?'طريقة <em>أهدى</em> لبناء الورقة.':'A quieter way to <em>build</em> the paper.';
+    if(h) h.innerHTML=ar?'طريقة <span class="acc">أهدى</span> لبناء الورقة.':'A quieter way to <em>build</em> the paper.';
+    [].forEach.call(D.querySelectorAll('.v3lang'),function(b){ b.textContent=ar?'English':'عربي' });
     [nav,start,rail,sh].forEach(function(x){ if(x)x.dir=ar?'rtl':'ltr' });
     var p=D.getElementById('panel'); if(p) p.dir=ar?'rtl':'ltr';
     var zb=zp.querySelector('.fit'); if(zb) zb.textContent=ar?'ملاءمة':'Fit';
@@ -1318,8 +1329,10 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   }
   var AR=true;
   D.addEventListener('click',function(e){
-    var b=e.target.closest('#lg,[data-do="lg"]');
-    if(b) setTimeout(v3tr,30);
+    var b=e.target.closest('.v3lang');
+    if(b){ var lg=D.getElementById('lg'); if(lg) lg.click(); setTimeout(v3tr,40); return }
+    var c2=e.target.closest('#lg,[data-do="lg"]');
+    if(c2) setTimeout(v3tr,40);
   });
   v3tr();
 
