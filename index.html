@@ -714,9 +714,9 @@ const LOGO=(p,a,l)=>`<svg width="78" height="78" viewBox="0 0 100 100" aria-hidd
 const lt=(k,ls)=>{const c=String.fromCharCode(97+k),C=c.toUpperCase();return ls==='A.'?C+'.':ls==='(a)'?'('+c+')':ls==='a-'?c+' -':c+')'};
 function item(q,si,ii,n){const Q=A.q[q],it=Q.s[si].i[ii],e=it.k==='e',b=`s.${si}.i.${ii}`;let o='';
 it.o.forEach((x,k)=>{o+=`<div class="op"><i>${e?'('+(k+1)+')':lt(k,Q.t.ls)}</i>${ed(b+'.o.'+k,x)}${(!e&&it.c===k&&A.showKey!==0)?'<b class="kd">✓</b>':''}<button class="b x ctl" data-a="delo" data-q="${q}" data-s="${si}" data-i="${ii}" data-o="${k}" aria-label="Delete">×</button>${e?'<div class="ln"></div>':''}</div>`});
-const ip=it.ip||(e?'b':'r'),fd={r:'row',l:'row-reverse',b:'column',t:'column-reverse'}[ip],fs=sel&&sel.t==='f'&&sel.q===q&&sel.s===si&&sel.i===ii;
+const sideOK=e&&(!it.ip||it.ip==='r'),ip=it.ip||(e?'b':'r'),fd={r:'row',l:'row-reverse',b:'column',t:'column-reverse'}[sideOK?'b':ip],fs=sel&&sel.t==='f'&&sel.q===q&&sel.s===si&&sel.i===ii;
 const iw=it.iw||170,im=it.img?`<img class="fig${fs?' on':''}" data-f="${q}.${si}.${ii}" alt="" src="${it.img}" style="width:${iw}px;max-width:100%;border-radius:${it.ir||0}px;${it.ib?'border:2px solid var(--acc);':''}${(A.nud&&A.nud[q+'|f.'+si+'.'+ii])?'position:relative;left:'+A.nud[q+'|f.'+si+'.'+ii][0]+'px;top:'+A.nud[q+'|f.'+si+'.'+ii][1]+'px;':''}">`:(it.slot?`<div class="slot${fs?' on':''}" data-f="${q}.${si}.${ii}" style="width:${iw}px;max-width:100%;height:${Math.round(iw*.65)}px;${(A.nud&&A.nud[q+'|f.'+si+'.'+ii])?'position:relative;left:'+A.nud[q+'|f.'+si+'.'+ii][0]+'px;top:'+A.nud[q+'|f.'+si+'.'+ii][1]+'px;':''}"><button class="b ctl" data-a="img" data-q="${q}" data-s="${si}" data-i="${ii}">Image</button></div>`:'');
-return `<div class="q"><div class="qrow" style="flex-direction:${fd}${ip==='b'||ip==='t'?';align-items:stretch':''}"><div class="qm"><div class="qt"><i class="qn">${n}</i>${ed(b+'.q',it.q)}</div><div class="ops${e?' one':''}" style="${it.h?'min-height:'+it.h+'px':''}">${o}</div></div>${im}</div><div class="ctl bar">${bt('up','↑',q,si,ii)}${bt('down','↓',q,si,ii)}${bt('dup','Copy',q,si,ii)}${bt('addo',e?'+ Part':'+ Choice',q,si,ii)}${e?'':bt('key','Key',q,si,ii)}${bt('slot',it.slot||it.img?'Image':'+ Image slot',q,si,ii)}${it.slot||it.img?bt('rmimg','No image',q,si,ii):''}${bt('del','Delete',q,si,ii)}</div></div>`}
+return `<div class="q"><div class="qrow" style="flex-direction:${fd}${ip==='b'||ip==='t'||sideOK?';align-items:stretch':''}"><div class="qm"><div class="qt${sideOK?' qte':''}"><span class="qtx"><i class="qn">${n}</i>${ed(b+'.q',it.q)}</span>${sideOK?'<span class="qside">'+im+'</span>':''}</div><div class="ops${e?' one':''}" style="${it.h?'min-height:'+it.h+'px':''}">${o}</div></div>${sideOK?'':im}</div><div class="ctl bar">${bt('up','↑',q,si,ii)}${bt('down','↓',q,si,ii)}${bt('dup','Copy',q,si,ii)}${bt('addo',e?'+ Part':'+ Choice',q,si,ii)}${e?'':bt('key','Key',q,si,ii)}${bt('slot',it.slot||it.img?'Image':'+ Image slot',q,si,ii)}${it.slot||it.img?bt('rmimg','No image',q,si,ii):''}${bt('del','Delete',q,si,ii)}</div></div>`}
 const SH=s=>s.t==='rect'||s.t==='oval';
 function stk(s,ix,q){let b,c=`left:${s.x}px;${s.b?'bottom':'top'}:${s.y}px;width:${s.w}px;${SH(s)?'height:'+(s.h||60)+'px;':''}transform:rotate(${s.r||0}deg);opacity:${(s.o==null?100:s.o)/100};z-index:${5+(s.z||0)};`;
 if(s.t==='bub')b=`<div class="bub" style="border-color:${s.c};color:${s.c};font-size:${s.fs||12}px">${ed(`k.${ix}.tx`,s.tx,'','div')}</div>`;
@@ -2227,6 +2227,12 @@ setTimeout(wire,400);
 .sec .q:last-child{margin-bottom:0}
 @media print{.sth .bar2{display:none!important}}
 @media print{.wrap{page-break-after:always;break-after:page}.wrap:last-of-type{page-break-after:auto;break-after:auto}}
+.qt.qte{display:flex;gap:14px;align-items:flex-start}
+.qt.qte>.qtx{flex:1 1 auto;min-width:0}
+.qt.qte>.qside{flex:0 0 auto;max-width:34%}
+.qt.qte>.qside img{width:100%!important;max-width:100%!important;height:auto!important}
+.qt.qte>.qside .slot{width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:3/2}
+@media print{.qt.qte{display:flex!important}}
 </style>
 <script>
 (function(){
