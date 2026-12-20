@@ -2139,9 +2139,11 @@ window.__optimize2=function(qi){
     var bb=body.getBoundingClientRect();
     var bot=el.querySelector('.bot');
     var limit=bot?bot.getBoundingClientRect().top:bb.bottom;
-    var kids=[].slice.call(body.children).filter(function(c){ if(!c.offsetHeight) return false; var p=getComputedStyle(c).position; return p!=='absolute'&&p!=='fixed' });
-    if(!kids.length) return true;
-    if(kids[kids.length-1].getBoundingClientRect().bottom > limit-1) return false;
+    var qq=[].slice.call(body.querySelectorAll('.q'));
+    var bottom=0;
+    if(qq.length){ qq.forEach(function(c){ var b=c.getBoundingClientRect().bottom; if(b>bottom) bottom=b }) }
+    else { var kk=[].slice.call(body.children).filter(function(c){return c.offsetHeight>0}); if(kk.length) bottom=kk[kk.length-1].getBoundingClientRect().bottom }
+    if(bottom > limit-1) return false;
     var wide=[].slice.call(body.querySelectorAll('.q,.ops,.fig,.slot'));
     for(var i=0;i<wide.length;i++){ var r=wide[i].getBoundingClientRect(); if(r.right>bb.right-1.5||r.left<bb.left-1.5) return false }
     return true }
