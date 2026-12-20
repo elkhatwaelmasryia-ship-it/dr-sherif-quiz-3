@@ -805,10 +805,11 @@ return `<div class="stk${sel&&sel.t==='k'&&sel.q===q&&s.id===sel.id?' on':''}" d
  st.textContent=[
  '.sheet>.bd{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit}',
  '.sheet>.bd i,.sheet>.bd b{position:absolute;display:block;background-color:var(--acc);opacity:.26;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;-webkit-mask-position:center top;mask-position:center top}',
- '.sheet>.bd i{width:28px;-webkit-mask-size:28px 118px;mask-size:28px 118px}',
+ '.sheet>.bd i{width:28px;background:none!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--acc);opacity:.26}',
+ '.sheet>.bd i svg{display:block;width:100%;height:100%}',
  '.sheet>.bd b{width:24px;height:24px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:24px 24px;mask-size:24px 24px;opacity:.30}',
  '.sheet>.body,.sheet>.band,.sheet>.bot,.sheet>.hdr{position:relative;z-index:1}',
- '@media print{.sheet>.bd i,.sheet>.bd b{background-color:var(--ink)!important;opacity:.24!important}}'
+ '@media print{.sheet>.bd i{background:none!important;color:var(--ink)!important;opacity:.24!important}.sheet>.bd b{background-color:var(--ink)!important;opacity:.24!important}}'
  ].join('');
  document.head.appendChild(st);
 })();
@@ -819,6 +820,7 @@ var BDC='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox=
 var BDM='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"><path d="M9 3h6M10 3v5.5L5.4 18a2.4 2.4 0 0 0 2.1 3.4h9a2.4 2.4 0 0 0 2.1-3.4L14 8.5V3"/><path d="M7.6 14.5h8.8"/></svg>';
 function bdUrl(x){return 'url("data:image/svg+xml,'+encodeURIComponent(x)+'")'}
 var BDU={h:bdUrl(BDH),c:bdUrl(BDC),m:bdUrl(BDM)};
+var SIDEV='<svg xmlns="http://www.w3.org/2000/svg" width="26" height="118" viewBox="0 0 26 118" preserveAspectRatio="none"><g fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path d="M6 0C20 20 20 39 13 59C6 79 6 98 20 118"/><path d="M20 0C6 20 6 39 13 59C20 79 20 98 6 118"/><path d="M9 12h8M9 27h8M9 42h8M9 57h8M9 72h8M9 87h8M9 102h8" stroke-width="1.6"/></g></svg>';
 function decorate(){$$('.sheet').forEach(function(el){
  var t=(A.q[+el.dataset.q]||{}).t||{};
  var old=el.querySelector('.bd'); if(old)old.remove();
@@ -830,8 +832,14 @@ function decorate(){$$('.sheet').forEach(function(el){
  d.innerHTML='<i class="bdL"></i><i class="bdR"></i>';
  el.appendChild(d);
  var L=d.querySelector('.bdL'), R=d.querySelector('.bdR');
- [L,R].forEach(function(n){n.style.top=top+'px';n.style.height=hgt+'px';
-  n.style.webkitMaskImage=BDU.h; n.style.maskImage=BDU.h;});
+ function helix(h){
+  var per=118,n=Math.max(1,Math.ceil(h/per)),d='M6 0C20 20 20 39 13 59C6 79 6 98 20 118',dd='M20 0C6 20 6 39 13 59C20 79 20 98 6 118',b='';
+  for(var i=0;i<n;i++){b+='<g transform="translate(0,'+(i*per)+')"><path d="'+d+'"/><path d="'+dd+'"/><path d="M9 12h8M9 27h8M9 42h8M9 57h8M9 72h8M9 87h8M9 102h8" stroke-width="1.6"/></g>'}
+  return '<svg viewBox="0 0 26 '+(n*per)+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;height:100%"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+b+'</g></svg>';
+ }
+ [L,R].forEach(function(n){n.style.top=top+'px';n.style.height=hgt+'px';n.style.width='28px';
+  n.style.webkitMaskImage='none';n.style.maskImage='none';n.style.background='none';
+  n.style.color='var(--acc)';n.innerHTML=helix(hgt);});
  L.style.left='3px'; R.style.right='3px';
  var meta=el.querySelector('.meta'), fld=el.querySelector('.fld');
  if(meta&&fld){var nf=fld.querySelectorAll('.fr').length; if(nf)meta.style.height=Math.max(66,nf*24+12)+'px';}
@@ -2586,30 +2594,13 @@ D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.cl
 <script>
 (function(){
  var K='quizstudio-v3',D=document,last=null,bak=0;
- /* ---- clean print: only the two sheets, no site chrome, no URL header ---- */
- (function(){
-   var native=window.print?window.print.bind(window):null;
-   window.print=function(){
-     try{
-       var wraps=D.querySelectorAll('#sheets > .wrap');
-       if(!wraps.length){ if(native) native(); return }
-       var styles=Array.prototype.map.call(D.querySelectorAll('style,link[rel="stylesheet"]'),function(n){return n.outerHTML}).join('\n');
-       var body=Array.prototype.map.call(wraps,function(w){return w.outerHTML}).join('');
-       var extra='@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}'
-         +'#app,#main,#sheets{display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;line-height:0;font-size:0}'
-         +'#sheets>.wrap{position:relative!important;display:block!important;width:210mm!important;height:296mm!important;margin:0!important;padding:0!important;overflow:hidden!important;line-height:normal;font-size:initial}'
-         +'#sheets>.wrap + #sheets>.wrap{break-before:page!important;page-break-before:always!important}'
-         +'#sheets>.wrap>.sheet{position:absolute!important;left:0!important;top:0!important;width:210mm!important;height:296mm!important;zoom:1!important;transform:none!important;box-shadow:none!important;margin:0!important}';
-       var qz='';
-       try{ qz=(A&&A.q&&A.q[0]&&A.q[0].h&&(A.q[0].h.qz||A.q[0].h.g))||'' }catch(e){}
-       var fname=String(qz).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Quiz';
-       var html='<!doctype html><html><head><meta charset="utf-8"><title>'+fname+'</title>'+styles+'<style>'+extra+'</style></head><body><div id="app"><main id="main"><div id="sheets">'+body+'</div></main></div><scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},400)});</scr'+'ipt></body></html>';
-       var w=window.open('','_blank');
-       if(!w){ if(native) native(); return }
-       w.document.open(); w.document.write(html); w.document.close();
-     }catch(e){ try{ if(native) native() }catch(x){} }
-   };
- })();
+ /* ---- print title: Safari uses document.title as the PDF file name ---- */
+ (function(){var D2=document;D2.addEventListener('click',function(e){
+   var b=e.target.closest&&e.target.closest('#s-print,#s-pdf1,#s-pdf2,#s-img');if(!b)return;
+   try{var qz=(A&&A.q&&A.q[0]&&A.q[0].h&&(A.q[0].h.qz||A.q[0].h.g))||'';
+     var f=String(qz).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Quiz';
+     D2.title=f;setTimeout(function(){D2.title=f},600);}catch(x){}
+ },true);})();
  try{A.__bv='v5.2'}catch(e){}
  setInterval(function(){
    try{var s=JSON.stringify(A);if(s!==last){
