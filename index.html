@@ -2153,7 +2153,7 @@ window.__optimize2=function(qi){
     else { var kk=[].slice.call(body.children).filter(function(c){return c.offsetHeight>0}); if(kk.length) bottom=kk[kk.length-1].getBoundingClientRect().bottom }
     if(bottom > limit-1) return false;
     var wide=[].slice.call(body.querySelectorAll('.q,.ops,.fig,.slot'));
-    for(var i=0;i<wide.length;i++){ var r=wide[i].getBoundingClientRect(); if(r.right>bb.right-1.5||r.left<bb.left-1.5) return false }
+    for(var i=0;i<wide.length;i++){ var r=wide[i].getBoundingClientRect(); if(r.right>bb.right+1||r.left<bb.left-1) return false }
     return true }
   var oq=t.qs, olh=t.lh, oqg=t.qg;
   var mn=Math.max(8,t.min||10), best=mn, s=mn;
@@ -2172,10 +2172,9 @@ window.__optimize2=function(qi){
   while(qg<1.55){ var nq=Math.round((qg+0.1)*100)/100; set(best,lh,nq); if(!fits()) break; qg=nq }
   set(best,lh,qg);
   if(best<10){
-    Object.assign(t,{qs:oq,lh:olh,qg:oqg});
-    el.style.zoom=z;
-    if(sc0) el.style.setProperty('--sc',sc0); else el.style.removeProperty('--sc');
-    try{ if(typeof optimize==='function'){ optimize(qi); return {fallback:1} } }catch(e){}
+    var s2=10;
+    while(s2>6.5 && !fits()){ s2-=0.5; set(s2,1.35,.2) }
+    best=Math.max(6.5,s2); lh=1.35; qg=0.2; set(best,lh,qg);
   }
   Object.assign(t,{fit:1,qs:best,os:best-1,lh:+lh.toFixed(2),qg:+qg.toFixed(1)});
   el.style.zoom=z;
