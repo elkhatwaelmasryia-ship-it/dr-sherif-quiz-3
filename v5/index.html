@@ -2594,13 +2594,43 @@ D.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.cl
 <script>
 (function(){
  var K='quizstudio-v3',D=document,last=null,bak=0;
- /* ---- print title: Safari uses document.title as the PDF file name ---- */
- (function(){var D2=document;D2.addEventListener('click',function(e){
-   var b=e.target.closest&&e.target.closest('#s-print,#s-pdf1,#s-pdf2,#s-img');if(!b)return;
-   try{var qz=(A&&A.q&&A.q[0]&&A.q[0].h&&(A.q[0].h.qz||A.q[0].h.g))||'';
-     var f=String(qz).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Quiz';
-     D2.title=f;setTimeout(function(){D2.title=f},600);}catch(x){}
- },true);})();
+ /* ---- clean print window: only the two sheets, no site chrome, no URL header ---- */
+ (function(){
+   var D2=document;
+   function fname(){
+     var qz='';
+     try{ qz=(A&&A.q&&A.q[0]&&A.q[0].h&&(A.q[0].h.qz||A.q[0].h.g))||'' }catch(e){}
+     return String(qz).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Quiz';
+   }
+   var native=window.print?window.print.bind(window):null;
+   window.print=function(){
+     var w=null;
+     try{ w=window.open('','_blank') }catch(e){}
+     if(!w){ if(native) native(); return }
+     try{
+       var head=w.document.head||w.document.getElementsByTagName('head')[0];
+       Array.prototype.forEach.call(D2.querySelectorAll('style,link[rel="stylesheet"]'),function(n){
+         try{ head.appendChild(w.document.importNode(n,true)) }catch(e){}
+       });
+       var st=w.document.createElement('style');
+       st.textContent='@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}'
+        +'#app,#main,#sheets{display:block!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important;line-height:0;font-size:0}'
+        +'#sheets>.wrap{position:relative!important;display:block!important;width:210mm!important;height:296mm!important;max-height:296mm!important;margin:0!important;padding:0!important;overflow:hidden!important;line-height:normal;font-size:initial}'
+        +'#sheets>.wrap + #sheets>.wrap{break-before:page!important;page-break-before:always!important}'
+        +'#sheets>.wrap>.sheet{position:absolute!important;left:0!important;top:0!important;width:210mm!important;height:296mm!important;zoom:1!important;transform:none!important;box-shadow:none!important;margin:0!important}';
+       head.appendChild(st);
+       w.document.title=fname();
+       var clone=w.document.importNode(D2.querySelector('#sheets'),true);
+       var app=w.document.createElement('div'); app.id='app';
+       var main=w.document.createElement('main'); main.id='main';
+       main.appendChild(clone); app.appendChild(main);
+       w.document.body.appendChild(app);
+       w.document.close();
+       try{ w.focus() }catch(e){}
+       setTimeout(function(){ try{ w.print() }catch(e){} },500);
+     }catch(e){ try{ w.close() }catch(x){}; if(native) native(); }
+   };
+ })();
  try{A.__bv='v5.2'}catch(e){}
  setInterval(function(){
    try{var s=JSON.stringify(A);if(s!==last){
