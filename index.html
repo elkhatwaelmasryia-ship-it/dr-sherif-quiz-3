@@ -2242,36 +2242,39 @@ function clonePage(page){
 }
 function paginate(root){
   if(!root) return 0;
-  var made=0;
-  [].slice.call(root.querySelectorAll('.sheet')).forEach(function(start){
-    var page=start;
-    for(var pass=0; pass<15; pass++){
-      if(made>24) return;
-      var body=page.querySelector('.body'), bot=page.querySelector('.bot');
-      if(!body||!bot) break;
+  var made=0, guard=0;
+  while(guard++ < 60){
+    var sheets=[].slice.call(root.querySelectorAll('.sheet'));
+    var did=false;
+    for(var i=0;i<sheets.length && !did;i++){
+      var sh=sheets[i];
+      var body=sh.querySelector('.body'), bot=sh.querySelector('.bot');
+      if(!body||!bot) continue;
       var lim=bot.getBoundingClientRect().top;
       var secs=[].slice.call(body.children).filter(function(n){ return n.classList && n.classList.contains('sec') });
-      if(!secs.length) break;
+      if(!secs.length) continue;
       var cut=-1;
-      for(var i=0;i<secs.length;i++){ if(secs[i].getBoundingClientRect().bottom > lim-2){ cut=i; break } }
-      if(cut<0) break;
+      for(var j=0;j<secs.length;j++){ if(secs[j].getBoundingClientRect().bottom > lim-2){ cut=j; break } }
+      if(cut<0) continue;
       if(cut>0){
-        var a=clonePage(page); if(!a.body) break;
+        var a=clonePage(sh); if(!a.body) continue;
         secs.slice(cut).forEach(function(s){ a.body.appendChild(s) });
-        made++; page=a.el; continue;
+        made++; did=true; break;
       }
       var qs=[].slice.call(secs[0].querySelectorAll('.q'));
+      if(qs.length<2) continue;
       var k=-1;
-      for(var j=0;j<qs.length;j++){ if(qs[j].getBoundingClientRect().bottom > lim-2){ k=j; break } }
-      if(k<=0) break;
-      var b=clonePage(page); if(!b.body) break;
+      for(var m=0;m<qs.length;m++){ if(qs[m].getBoundingClientRect().bottom > lim-2){ k=m; break } }
+      if(k<=0) continue;
+      var b=clonePage(sh); if(!b.body) continue;
       var hdr=secs[0].cloneNode(true);
       [].slice.call(hdr.querySelectorAll('.q')).forEach(function(q){ q.parentNode.removeChild(q) });
       b.body.appendChild(hdr);
       qs.slice(k).forEach(function(q){ hdr.appendChild(q) });
-      made++; page=b.el;
+      made++; did=true; break;
     }
-  });
+    if(!did) break;
+  }
   return made;
 }
 window.__paginate=paginate;
