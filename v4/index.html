@@ -545,6 +545,9 @@ html{-webkit-tap-highlight-color:transparent}
 #sheets .sheet.dense{padding-top:18px!important;padding-bottom:10px!important}
 #sheets .sheet.dense .body .sec:first-child{margin-top:0!important}
 #sheets .sheet.dense .meta{margin-top:6px!important}
+#sheets .sheet.tightA .ln{height:1.45em!important}
+#sheets .sheet.tightB .ln{height:1.2em!important}
+#sheets .sheet.tightB .op{padding-top:.05em!important;padding-bottom:.05em!important}
 </style>
 </head>
 <body>
@@ -744,6 +747,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){try{localS
 function loadJ(j){A=JSON.parse(j);S=A.q[A.act]||A.q[0];sel=null;R();sync();sp();try{localStorage.setItem(K,j)}catch(e){}}
 function undo(){clearTimeout(ht);snap();if(!hist.length)return;redoS.push(last);last=hist.pop();loadJ(last)}
 function redo(){clearTimeout(ht);snap();if(!redoS.length)return;hist.push(last);last=redoS.pop();loadJ(last)}
+Object.assign(AR,{'This paper does not fit on one A4 page. Remove a question or shorten the answer lines - nothing was printed.':'الورقة مش داخلة في صفحة A4. شيل سؤال أو قلّل سطور الإجابة. مفيش حاجة اتطبع.'});
+let FITBAD=0;
+function ovf(el){var b=el.querySelector('.body');return b?Math.max(0,b.scrollHeight-b.clientHeight):0}
+function cutOf(el){var z0=el.style.zoom;el.style.zoom=1;var b=el.querySelector('.bot'),v=0;if(b){var lim=b.getBoundingClientRect().top,qq=el.querySelectorAll('.body .q');if(qq.length)v=qq[qq.length-1].getBoundingClientRect().bottom>lim+8?1:0}el.style.zoom=z0;return v}
+function sheetCuts(){var n=0;document.querySelectorAll('#sheets .sheet').forEach(function(el){if(cutOf(el)>0)n++});return n}
+function canPrint(){try{fitAll()}catch(e){}
+ try{var g2=0;while(g2++<80&&sheetCuts()>0){var any=false;document.querySelectorAll('#sheets .sheet').forEach(function(el){if(cutOf(el)>0){var sc3=parseFloat(el.style.getPropertyValue('--sc'))||1,fl3=Math.max(.26,8/A.q[+el.dataset.q].t.qs);if(sc3>fl3+.001){el.style.setProperty('--sc',Math.max(fl3,+(sc3-.01).toFixed(3)));any=true}}});if(!any)break}
+  FITBAD=sheetCuts()}catch(e){}
+ if(FITBAD){try{alert(L('This paper does not fit on one A4 page. Remove a question or shorten the answer lines - nothing was printed.'))}catch(e){}return false}return true}
 const L=s=>lang==='ar'?(AR[s]||s):s;
 /* colour helpers (no color-mix, so older phones and exports work) */
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)||0)};
@@ -842,19 +854,29 @@ acl:mx(t.acc,'#ffffff',.65),acd:mx(t.acc,'#000000',.6),ac45:ra(t.acc,.45),ac50:r
 Object.entries(V).forEach(([k,v])=>e.setProperty('--'+k,v));
 e.border=t.bs==='none'?'0':`${t.bw}px solid ${t.pri}`;e.boxShadow='none';e.padding=`${t.pv}px ${t.ph}px`;
 const w=el.querySelector('.wm');if(w)w.textContent=t.wm});try{decorate()}catch(e){}}
-function fit(el){const t=A.q[+el.dataset.q].t,b=el.querySelector('.bot');if(!b)return{ok:true,fs:t.qs};let sc=1;el.style.setProperty('--sc',1);
-const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.max(.26,8.5/t.qs);
-if(t.fit!==0)while(over()>-12&&sc>fl+.001){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc)}
-if(t.fit!==0&&over()<=1)el.classList.remove('dense');
-if(t.fit!==0&&over()>1){var lhv=parseFloat(el.style.getPropertyValue('--lh'))||1.45,qgv=parseFloat(el.style.getPropertyValue('--qg'))||.5;
- while(over()>1&&qgv>.15){qgv=+(qgv-.1).toFixed(2);el.style.setProperty('--qg',qgv+'em')}
- while(over()>1&&lhv>1.24){lhv=+(lhv-.05).toFixed(2);el.style.setProperty('--lh',lhv)}
- if(over()>1)el.classList.add('dense')}
-if(t.fit!==0){var up=0;while(over()<-34&&sc<1.35&&up<80){sc=Math.min(1.35,+(sc+.02).toFixed(3));el.style.setProperty('--sc',sc);up++}
- if(over()>1){var dn=0;while(over()>1&&sc>fl&&dn<60){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc);dn++}}}
-var cutN=0;(function(){var qq=el.querySelectorAll('.body .q'),lim=b.getBoundingClientRect().top;for(var i=0;i<qq.length;i++){if(qq[i].getBoundingClientRect().bottom>lim+1)cutN++}})();
-return{ok:over()<=1,fs:Math.round(t.qs*sc*10)/10,cut:cutN}}
-function fitAll(){const st=[];$$('.sheet').forEach(el=>{const z=el.style.zoom;el.style.zoom=1;const r=fit(el);el.style.zoom=z;st[+el.dataset.q]=r;const c=el.parentNode.querySelector('.cap');if(c)c.textContent=L('Model')+' '+('ABCD'[+el.dataset.q]||(+el.dataset.q+1))+' · A4 '+(r.ok?'✓ · '+r.fs+'px':'⚠ '+L('Too long for one page')+(r.cut?' · '+r.cut+' ⤵':''))});
+function fit(el){const t=A.q[+el.dataset.q].t,b=el.querySelector('.bot');if(!b)return{ok:true,fs:t.qs,cut:0};let sc=1;
+el.classList.remove('dense','tightA','tightB');
+el.style.setProperty('--sc',1);el.style.removeProperty('--qg');el.style.removeProperty('--lh');
+const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.max(.26,8/t.qs);
+if(t.fit!==0){
+ if(over()>1){el.classList.add('dense');
+  var lhv=parseFloat(getComputedStyle(el).getPropertyValue('--lh'))||1.45,qgv=parseFloat(getComputedStyle(el).getPropertyValue('--qg'))||.5;
+  while(over()>1&&qgv>.15){qgv=+(qgv-.1).toFixed(2);el.style.setProperty('--qg',qgv+'em')}
+  while(over()>1&&lhv>1.24){lhv=+(lhv-.05).toFixed(2);el.style.setProperty('--lh',lhv)}}
+ if(over()>1)el.classList.add('tightA');
+ if(over()>1)el.classList.add('tightB');
+ while(over()>-20&&sc>fl+.001){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc)}
+ var up=0;while(over()<-34&&sc<1.35&&up<80){sc=Math.min(1.35,+(sc+.02).toFixed(3));el.style.setProperty('--sc',sc);up++}
+ if(over()>-20){var dn=0;while(over()>-20&&sc>fl&&dn<60){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc);dn++}}
+}
+if(t.fit!==0){var g3=0;while(g3++<80&&ovf(el)>0&&sc>fl+.001){sc=Math.max(fl,+(sc-.01).toFixed(3));el.style.setProperty('--sc',sc)}}
+var cutN=cutOf(el);
+return{ok:cutN===0,fs:Math.round(t.qs*sc*10)/10,cut:cutN}}
+try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){try{fitAll()}catch(e){}}) }catch(e){}
+function fitAll(){try{Z()}catch(e){}const st=[];$$('.sheet').forEach(el=>{const z0=el.style.zoom;el.style.zoom=1;const r=fit(el);el.style.zoom=z0;
+ (function(){var gi=0;while(gi++<60&&cutOf(el)>0){var sc2=parseFloat(el.style.getPropertyValue('--sc'))||1,fl2=Math.max(.26,8/A.q[+el.dataset.q].t.qs);if(sc2<=fl2+.001)break;el.style.setProperty('--sc',Math.max(fl2,+(sc2-.01).toFixed(3)))}r.cut=cutOf(el);r.ok=(r.cut===0)})();
+ st[+el.dataset.q]=r;const c=el.parentNode.querySelector('.cap');if(c)c.textContent=L('Model')+' '+('ABCD'[+el.dataset.q]||(+el.dataset.q+1))+' · A4 '+(r.ok?'✓ · '+r.fs+'px':'⚠ '+L('Too long for one page')+(r.cut?' · '+r.cut+' ⤵':''))});
+FITBAD=st.filter(function(r){return r&&r.ok===false}).length;try{FITBAD=Math.max(FITBAD,sheetCuts())}catch(e){}
 const r=st[A.act];$('#fitst').textContent=r?(r.ok?'✓ A4':'⚠ '+L('Too long for one page')):'';try{decorate()}catch(e){}}
 let ft;const fitSoon=()=>{clearTimeout(ft);ft=setTimeout(()=>{fitAll();Z()},350)};
 function R(){const vis=A.view==='both'?A.q.map((_,i)=>i):[Math.max(0,Math.min(+A.view||0,A.q.length-1))];$('#sheets').className=A.view==='both'?'both':'';
@@ -989,8 +1011,8 @@ try{for(const el of els){if(!h2c||!window.html2canvas)throw new Error('render li
 if(kind==='pdf'){const js=cs.map(cv=>{const b=atob(cv.toDataURL('image/jpeg',.93).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{d:u,w:cv.width,h:cv.height}});await deliver(makePDF(js),idx.length>1?'quiz-front-back.pdf':'quiz-'+(idx[0]?'back':'front')+'.pdf')}
 else{const b=await new Promise(r=>cs[0].toBlob(r,'image/png'));await deliver(b,'quiz-'+(idx[0]?'back':'front')+'.png')}}
 const wrapX=(f)=>()=>f().catch(e=>{toast('Could not save: '+((e&&(e.message||e.code))||''));console.error(e)});
-$('#s-pdf2').onclick=wrapX(()=>exportQ(A.q.map((_,i)=>i),'pdf'));$('#s-pdf1').onclick=wrapX(()=>exportQ([A.act],'pdf'));$('#s-img').onclick=wrapX(()=>exportQ([A.act],'png'));
-$('#s-print').onclick=()=>{try{window.print()}catch(e){toast('Print not available')}};
+$('#s-pdf2').onclick=()=>{if(!canPrint())return;wrapX(()=>exportQ(A.q.map((_,i)=>i),'pdf'))()};$('#s-pdf1').onclick=()=>{if(!canPrint())return;wrapX(()=>exportQ([A.act],'pdf'))()};$('#s-img').onclick=()=>{if(!canPrint())return;wrapX(()=>exportQ([A.act],'png'))()};
+$('#s-print').onclick=()=>{if(!canPrint())return;try{window.print()}catch(e){toast('Print not available')}};
 $('#s-bak').onclick=()=>{const d=new Date(),p2=n=>String(n).padStart(2,'0');deliver(new Blob([JSON.stringify(A)],{type:'application/json'}),'quiz-backup-'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+'.json')};
 $('#s-rest').onclick=()=>{$('#file3').value='';$('#file3').click()};
 $('#file3').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(String(rd.result));if(!okState(o))throw new Error('bad');A=o;A.q.forEach(Q=>{Q.t=Object.assign(T0(),Q.t);Q.t.sh=Q.t.sh||{};Q.k=Q.k||[]});if(A.act!==0&&A.act!==1)A.act=0;S=A.q[A.act]||A.q[0];sel=null;R();sync();sp();save();toast('Restored')}catch(err){toast('This file is not a valid backup')}};rd.readAsText(f)});
