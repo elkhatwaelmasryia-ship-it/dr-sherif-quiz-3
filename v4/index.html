@@ -785,7 +785,7 @@ Object.entries(V).forEach(([k,v])=>e.setProperty('--'+k,v));
 e.border=t.bs==='none'?'0':`${t.bw}px solid ${t.pri}`;e.boxShadow='none';e.padding=`${t.pv}px ${t.ph}px`;
 const w=el.querySelector('.wm');if(w)w.textContent=t.wm})}
 function fit(el){const t=A.q[+el.dataset.q].t,b=el.querySelector('.bot');if(!b)return{ok:true,fs:t.qs};let sc=1;el.style.setProperty('--sc',1);
-const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.min(1,Math.max(.34,(t.min||6)/t.qs));
+const over=()=>{var qq=el.querySelectorAll('.body .q'),bt=0;for(var i=0;i<qq.length;i++){var r=qq[i].getBoundingClientRect().bottom;if(r>bt)bt=r}var lim=b.getBoundingClientRect().top;return qq.length?(bt-lim):(b.offsetTop+b.offsetHeight-(el.clientHeight-t.pv))},fl=Math.min(1,Math.max(.3,7/t.qs));
 if(t.fit!==0)while(over()>1&&sc>fl+.001){sc=Math.max(fl,+(sc-.02).toFixed(3));el.style.setProperty('--sc',sc)}
 return{ok:over()<=1,fs:Math.round(t.qs*sc*10)/10}}
 function fitAll(){const st=[];$$('.sheet').forEach(el=>{const z=el.style.zoom;el.style.zoom=1;const r=fit(el);el.style.zoom=z;st[+el.dataset.q]=r;const c=el.parentNode.querySelector('.cap');if(c)c.textContent=L('Model')+' '+('ABCD'[+el.dataset.q]||(+el.dataset.q+1))+' · A4 '+(r.ok?'✓ · '+r.fs+'px':'⚠ '+L('Too long for one page'))});
