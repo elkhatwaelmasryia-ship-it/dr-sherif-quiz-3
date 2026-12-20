@@ -2393,6 +2393,12 @@ function lang2(){var ar=false;try{ar=(lang==='ar')}catch(e){}
  var set=function(id,v){var x=document.getElementById(id);if(x)x.textContent=v};
  set('s-h',T.t);set('s-l1',T.q);set('s-l2',T.e);set('s-l3',T.p);set('s-l4',T.s);}
 var lg=document.getElementById('lg');if(lg)lg.addEventListener('click',function(){setTimeout(lang2,60)});
+function place(){try{var t=document.getElementById('top'),p=document.getElementById('panel'),w=document.getElementById('sumw');if(!w)return;
+ var top=t?Math.round(t.getBoundingClientRect().bottom)+8:58,right=14;
+ if(p){var r=p.getBoundingClientRect();if(r.width>0&&r.left>innerWidth*0.5&&r.height>innerHeight*0.8)right=Math.round(innerWidth-r.left)+10;}
+ w.style.top=top+'px';w.style.right=right+'px';w.style.bottom='auto';}catch(e){}}
+place();addEventListener('resize',place);setTimeout(place,400);setTimeout(place,1500);
+document.addEventListener('click',function(){setTimeout(place,80)});
 lang2();show(on);window.__sum();
 })();
 </script>
