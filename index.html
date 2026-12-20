@@ -2292,6 +2292,19 @@ function arm(){ armed=true; if(tt) clearTimeout(tt); tt=setTimeout(function(){ t
 var mo=new MutationObserver(function(){ if(!armed||busy) return; armed=false; tt=setTimeout(function(){ tt=0; run() },400) });
 function watch(){ var s=D.getElementById('sheets'); if(s&&!s.__pg){ s.__pg=1; mo.observe(s,{childList:true,subtree:true}) } }
 watch(); setInterval(watch,3000);
+setInterval(function(){
+  if(busy) return;
+  var s=D.getElementById('sheets'); if(!s) return;
+  var bad=false;
+  [].slice.call(s.querySelectorAll('.sheet')).forEach(function(sh){
+    if(bad) return;
+    var bt=sh.querySelector('.bot'); if(!bt) return;
+    var lim=bt.getBoundingClientRect().top;
+    var qs=sh.querySelectorAll('.q'); if(!qs.length) return;
+    if(qs[qs.length-1].getBoundingClientRect().bottom > lim-2) bad=true;
+  });
+  if(bad) run();
+}, 2200);
 setTimeout(function(){ run() },1600);
 /* preview/export: layout matches the editor; no live pagination inside #cap */
 })();
