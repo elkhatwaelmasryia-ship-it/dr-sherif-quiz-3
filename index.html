@@ -499,12 +499,30 @@ html{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 </style>
+<style id="bio-css">
+.tpls button{position:relative}
+.tpls button u.bg{position:absolute;right:5px;bottom:20px;width:13px;height:13px;opacity:.45;pointer-events:none;display:block}
+#moreT{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
+#moreT .cr{transition:transform .2s ease;font-size:10px;opacity:.7}
+#moreT.on .cr{transform:rotate(180deg)}
+#sumw{position:fixed;top:58px;right:14px;z-index:49;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font:600 12px system-ui;-webkit-tap-highlight-color:transparent}
+#sumt{width:34px;height:34px;border-radius:11px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);cursor:pointer;font-size:14px;line-height:1;box-shadow:0 2px 10px rgba(16,24,40,.10);display:flex;align-items:center;justify-content:center;padding:0}
+#sumt.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#sumc{min-width:172px;background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(16,24,40,.14)}
+#sumc>b{display:block;font:700 11px system-ui;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-bottom:7px}
+#sumc .sr{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:3px 0}
+#sumc .sr span{font:500 11.5px system-ui;opacity:.7}
+#sumc .sr b{font:700 12.5px system-ui;font-variant-numeric:tabular-nums}
+@media(max-width:899px){#sumw{top:auto;bottom:16px;right:12px}#sumc{min-width:150px}}
+@media print{#sumw{display:none!important}}
+</style>
 </head>
 <body>
 <div id="top"><b class="ttl">Quiz Studio <i class="sig3">Zeyad Elshiekh</i></b>
 <div class="seg" id="vw"><button data-v="both">Both</button><button data-v="0">Front</button><button data-v="1">Back</button></div>
 <div class="seg" id="zm"><button data-z="-" aria-label="Zoom out">−</button><button data-z="0">Fit</button><button data-z="+" aria-label="Zoom in">+</button></div>
 <button class="bt on" id="tl">Tools</button><button class="bt" id="un" aria-label="Undo">↶</button><button class="bt" id="re" aria-label="Redo">↷</button><button class="bt p" id="pv">Preview</button><button class="bt" id="ct">Controls</button><button class="bt" id="lg">عربي</button></div>
+<div id="sumw"><button id="sumt" aria-label="Paper summary" title="Paper summary">&#9636;</button><div id="sumc" hidden><b>Paper summary</b><div class="sr"><span>Questions</span><b id="s-q">0</b></div><div class="sr"><span>Essay</span><b id="s-e">0</b></div><div class="sr"><span>Pages</span><b id="s-p">0</b></div><div class="sr"><span>Suggested time</span><b id="s-t">0m</b></div></div></div>
 <div id="app">
 <main id="main"><div id="sheets"></div><div class="sigw"><img id="alk" alt="" hidden><div class="sig">Zeyad Elshiekh</div></div></main>
 <aside id="panel">
@@ -774,9 +792,51 @@ function addK(o){o.id='k'+Date.now().toString(36);const kn=S.k.length;if(o.x===3
 /* ---- panel setup ---- */
 FN.forEach(f=>$$('.fn,#ff').forEach(s=>{const o=document.createElement('option');o.value=o.textContent=f;o.dataset.en=f;s.appendChild(o)}));
 SHW.forEach(([k,l])=>$('#shw').insertAdjacentHTML('beforeend',`<label class="ck"><input type="checkbox" data-sh="${k}"><span>${l}</span></label>`));
-Object.keys(TPL).forEach(k=>{const tp=TPL[k],t=tp.t,v=tp.v,sol=!/transparent/.test(v.bandbg),b=document.createElement('button');b.dataset.k=k;
-b.innerHTML=`<svg viewBox="0 0 54 76"><rect x=".7" y=".7" width="52.6" height="74.6" rx="${v.sr?6:1}" fill="${t.paper}" stroke="${t.bs==='none'?'#ccc':t.pri}" stroke-width="1.4"/><rect x="5" y="6" width="44" height="${sol?13:3}" rx="${v.bandr&&v.bandr!=='0'?4:1}" fill="${sol?t.pri:t.acc}"/>${[27,37,47,57].map(y=>`<rect x="6" y="${y}" width="42" height="7" rx="2" fill="${v.qbd?'#fff':'none'}" stroke="${v.qbd?t.acc:'none'}" stroke-width=".6"/><rect x="9" y="${y+2.5}" width="22" height="1.8" fill="${t.pri}"/>`).join('')}</svg><i style="font-style:normal">${tp.n}</i>`;
+const BIO=[
+{n:'Cell',g:'animal',t:{pri:'#0F766E',acc:'#5EEAD4',paper:'#F7FEFC',ink:'#0B3B37',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:2,ns:'badge',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#5EEAD4',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Tissue',g:'plant',t:{pri:'#1E5F5A',acc:'#A7D8CF',paper:'#FAFDFB',ink:'#123A36',hf:'Playfair Display',bf:'Inter',bs:'double',bw:3,ns:'badge',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#A7D8CF',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Neuron',g:'neuron',t:{pri:'#243B53',acc:'#7DD3FC',paper:'#F8FBFF',ink:'#16283A',hf:'Cinzel',bf:'Cairo',bs:'none',bw:1,ns:'badge',pv:26,ph:34},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#7DD3FC',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Synapse',g:'neuron',t:{pri:'#2B2D42',acc:'#B8C0FF',paper:'#FBFBFF',ink:'#1A1B2E',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:2,ns:'square',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#B8C0FF',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'DNA',g:'dna',t:{pri:'#1B3A4B',acc:'#6FC3B6',paper:'#F7FCFB',ink:'#122B39',hf:'Inter',bf:'Playfair Display',bs:'double',bw:2,ns:'square',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#6FC3B6',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'RNA',g:'dna',t:{pri:'#17494D',acc:'#93D6C9',paper:'#F6FCFB',ink:'#0F3538',hf:'Cairo',bf:'Cinzel',bs:'none',bw:3,ns:'square',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#93D6C9',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Gene',g:'chromo',t:{pri:'#3D2B56',acc:'#C4B5FD',paper:'#FBF9FF',ink:'#281B3A',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:1,ns:'plain',pv:22,ph:30},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#C4B5FD',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Chromosome',g:'chromo',t:{pri:'#4C1D3F',acc:'#E9A6C8',paper:'#FEFAFD',ink:'#330F29',hf:'Playfair Display',bf:'Inter',bs:'double',bw:2,ns:'plain',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#E9A6C8',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Ribosome',g:'animal',t:{pri:'#2F4858',acc:'#A8C7D6',paper:'#F9FCFD',ink:'#1D2F3A',hf:'Cinzel',bf:'Cairo',bs:'none',bw:2,ns:'plain',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#A8C7D6',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Enzyme',g:'flask',t:{pri:'#4A3B1E',acc:'#D8B86A',paper:'#FDFBF4',ink:'#2E2413',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:3,ns:'badge',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#D8B86A',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Protein',g:'dna',t:{pri:'#3B2F2F',acc:'#C9A9A6',paper:'#FCFAF9',ink:'#251C1C',hf:'Inter',bf:'Playfair Display',bs:'double',bw:1,ns:'badge',pv:24,ph:32},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#C9A9A6',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Membrane',g:'plant',t:{pri:'#134E4A',acc:'#67E8F9',paper:'#F6FEFE',ink:'#0B3532',hf:'Cairo',bf:'Cinzel',bs:'none',bw:2,ns:'badge',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#67E8F9',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Nucleus',g:'animal',t:{pri:'#312E81',acc:'#A5B4FC',paper:'#FAFAFF',ink:'#1E1B4B',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:2,ns:'square',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#A5B4FC',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Mitochondrion',g:'mito',t:{pri:'#7C2D12',acc:'#FDBA74',paper:'#FFFBF6',ink:'#4A1B0C',hf:'Playfair Display',bf:'Inter',bs:'double',bw:3,ns:'square',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#FDBA74',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Chloroplast',g:'plant',t:{pri:'#14532D',acc:'#86EFAC',paper:'#F8FEFA',ink:'#0A3320',hf:'Cinzel',bf:'Cairo',bs:'none',bw:1,ns:'square',pv:26,ph:34},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#86EFAC',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Blood',g:'heart',t:{pri:'#7F1D1D',acc:'#FCA5A5',paper:'#FFFAFA',ink:'#4C1010',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:2,ns:'plain',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#FCA5A5',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Plasma',g:'flask',t:{pri:'#8C2F39',acc:'#F2C4C7',paper:'#FFFBFB',ink:'#571A21',hf:'Inter',bf:'Playfair Display',bs:'double',bw:2,ns:'plain',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#F2C4C7',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Bone',g:'animal',t:{pri:'#57534E',acc:'#D6D3D1',paper:'#FCFCFB',ink:'#33302D',hf:'Cairo',bf:'Cinzel',bs:'none',bw:3,ns:'plain',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#D6D3D1',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Muscle',g:'animal',t:{pri:'#831843',acc:'#F9A8D4',paper:'#FFF9FC',ink:'#4E0C26',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:1,ns:'badge',pv:22,ph:30},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#F9A8D4',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Skin',g:'animal',t:{pri:'#7C4A2D',acc:'#E7C6A8',paper:'#FEFBF7',ink:'#4A2B19',hf:'Playfair Display',bf:'Inter',bs:'double',bw:2,ns:'badge',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#E7C6A8',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Lung',g:'glands',t:{pri:'#155E75',acc:'#A5E3F0',paper:'#F7FDFE',ink:'#0B3A47',hf:'Cinzel',bf:'Cairo',bs:'none',bw:2,ns:'badge',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#A5E3F0',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Liver',g:'animal',t:{pri:'#5B2C1F',acc:'#D9A38C',paper:'#FDFAF8',ink:'#3A1A11',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:3,ns:'square',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#D9A38C',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Kidney',g:'kidney',t:{pri:'#3F3F46',acc:'#A1A1AA',paper:'#FAFAFA',ink:'#26262B',hf:'Inter',bf:'Playfair Display',bs:'double',bw:1,ns:'square',pv:24,ph:32},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#A1A1AA',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Heart',g:'heart',t:{pri:'#881337',acc:'#FDA4AF',paper:'#FFFAFB',ink:'#520B20',hf:'Cairo',bf:'Cinzel',bs:'none',bw:2,ns:'square',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#FDA4AF',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Retina',g:'eye',t:{pri:'#1E3A8A',acc:'#93C5FD',paper:'#F8FAFF',ink:'#13244F',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:2,ns:'plain',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#93C5FD',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Cochlea',g:'neuron',t:{pri:'#3F2D5C',acc:'#C4B5FD',paper:'#FBF9FF',ink:'#291D3C',hf:'Playfair Display',bf:'Inter',bs:'double',bw:3,ns:'plain',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#C4B5FD',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Thyroid',g:'thyroid',t:{pri:'#0C4A6E',acc:'#7DD3FC',paper:'#F7FCFF',ink:'#08324A',hf:'Cinzel',bf:'Cairo',bs:'none',bw:1,ns:'plain',pv:26,ph:34},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#7DD3FC',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Embryo',g:'flower',t:{pri:'#4A3728',acc:'#D7BFA6',paper:'#FDFAF6',ink:'#2F2318',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:2,ns:'badge',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#D7BFA6',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Pollen',g:'flower',t:{pri:'#713F12',acc:'#FCD34D',paper:'#FFFCF2',ink:'#452709',hf:'Inter',bf:'Playfair Display',bs:'double',bw:2,ns:'badge',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#FCD34D',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Fern',g:'plant',t:{pri:'#1F3D2B',acc:'#9BB068',paper:'#F9FBF5',ink:'#132719',hf:'Cairo',bf:'Cinzel',bs:'none',bw:3,ns:'badge',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#9BB068',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Algae',g:'plant',t:{pri:'#0F5132',acc:'#6EE7B7',paper:'#F6FDFA',ink:'#08341F',hf:'Cormorant Garamond',bf:'Manrope',bs:'single',bw:1,ns:'square',pv:22,ph:30},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#6EE7B7',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}},
+{n:'Fungus',g:'flask',t:{pri:'#3F3F2E',acc:'#C9C99A',paper:'#FBFBF4',ink:'#26261C',hf:'Playfair Display',bf:'Inter',bs:'double',bw:2,ns:'square',pv:24,ph:32},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#C9C99A',bandbr:'0',bandr:'10px',bandp:'0'}},
+{n:'Bacterium',g:'phage',t:{pri:'#1F2937',acc:'#9CA3AF',paper:'#FAFAFB',ink:'#111827',hf:'Cinzel',bf:'Cairo',bs:'none',bw:2,ns:'square',pv:26,ph:34},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#9CA3AF',bandbr:'0',bandr:'0',bandp:'12px 18px 0'}},
+{n:'Virus',g:'phage',t:{pri:'#4C0519',acc:'#FB7185',paper:'#FFFAFB',ink:'#2D030F',hf:'Manrope',bf:'Cormorant Garamond',bs:'single',bw:3,ns:'plain',pv:22,ph:30},v:{bandbg:'var(--bn)',bandfg:'#fff',bandfg2:'#FB7185',bandbr:'0',bandr:'6px',bandp:'10px 18px 0'}},
+{n:'Microscope',g:'micro',t:{pri:'#334155',acc:'#94A3B8',paper:'#FAFCFE',ink:'#1E293B',hf:'Inter',bf:'Playfair Display',bs:'double',bw:1,ns:'plain',pv:24,ph:32},v:{bandbg:transparent,bandfg:'var(--pri)',bandfg2:'#94A3B8',bandbr:'2px solid var(--acc)',bandr:'0 0 18px 18px',bandp:'4px 0 0'}}];
+const EX={};BIO.forEach(function(r,i){EX['bio'+i]={n:r.n,g:r.g,t:r.t,v:r.v}});
+Object.keys(TPL).forEach(k=>{const tp=TPL[k],t=tp.t,v=tp.v,sol=!/transparent/.test(v.bandbg),b=document.createElement('button');b.dataset.k=k;if(EX[k])b.dataset.more='1';
+b.innerHTML=`<svg viewBox="0 0 54 76"><rect x=".7" y=".7" width="52.6" height="74.6" rx="${v.sr?6:1}" fill="${t.paper}" stroke="${t.bs==='none'?'#ccc':t.pri}" stroke-width="1.4"/><rect x="5" y="6" width="44" height="${sol?13:3}" rx="${v.bandr&&v.bandr!=='0'?4:1}" fill="${sol?t.pri:t.acc}"/>${[27,37,47,57].map(y=>`<rect x="6" y="${y}" width="42" height="7" rx="2" fill="${v.qbd?'#fff':'none'}" stroke="${v.qbd?t.acc:'none'}" stroke-width=".6"/><rect x="9" y="${y+2.5}" width="22" height="1.8" fill="${t.pri}"/>`).join('')}</svg><i style="font-style:normal">${tp.n}</i>${EX[k]&&EX[k].g?`<u class="bg">${sciSvg(EX[k].g,'currentColor')}</u>`:''}`;
 b.onclick=()=>{Object.assign(S.t,tp.t,{tpl:k,bn:'',hc:'',qc:'',nc:''});R();sync();save()};$('#tpls').appendChild(b)});
+(function(){var more=document.createElement('button');more.id='moreT';more.className='b';more.dataset.en='More designs';more.textContent='المزيد من التصاميم';try{AR['More designs']='المزيد من التصاميم'}catch(e){}
+var box=document.createElement('div');box.className='tpls';box.id='tpls2';box.style.display='none';
+$$('#tpls [data-more]').forEach(function(x){box.appendChild(x)});
+$('#tpls').after(more);more.after(box);
+more.onclick=function(){var h=box.style.display==='none';box.style.display=h?'':'none';more.classList.toggle('on',h)};})();
 function drawThemes(){const box=$('#pre');box.innerHTML='';P.concat(A.my||[]).forEach(p=>{const b=document.createElement('button');b.title=p[0];b.setAttribute('aria-label',p[0]);b.style.background=`linear-gradient(135deg,${p[1]} 50%,${p[2]} 50%)`;b.onclick=()=>{Object.assign(S.t,{pri:p[1],acc:p[2],paper:p[3],ink:p[4],bn:'',hc:'',qc:'',nc:''});T();fitAll();sync();save()};box.appendChild(b)})}
 drawThemes();
 $('#th-save').onclick=()=>{A.my=A.my||[];A.my.push(['Mine '+(A.my.length+1),S.t.pri,S.t.acc,S.t.paper,S.t.ink]);if(A.my.length>12)A.my.shift();drawThemes();save();toast('Saved')};
@@ -2282,10 +2342,11 @@ function paginate(root){
     }
     if(!did) break;
   }
+  try{ [].slice.call(root.querySelectorAll('.sheet')).forEach(function(sh,i){ var f=sh.querySelector('.ft span:last-child'); if(!f) return; var tx=(f.textContent||'').trim(); if(/^page\s*\|\s*\d+$/i.test(tx)) f.textContent='Page | '+(i+1); }); }catch(e){}
   return made;
 }
 window.__paginate=paginate;
-function run(){ if(busy) return; var s=D.getElementById('sheets'); if(!s) return; busy=true; try{ paginate(s) }catch(e){} setTimeout(function(){ busy=false },600); }
+function run(){ if(busy) return; var s=D.getElementById('sheets'); if(!s) return; busy=true; try{ paginate(s) }catch(e){} try{ window.__sum&&window.__sum() }catch(e){} setTimeout(function(){ busy=false },600); }
 var armed=true, tt=0;
 function arm(){ armed=true; if(tt) clearTimeout(tt); tt=setTimeout(function(){ tt=0; run() },400) }
 ['click','input','change','keydown'].forEach(function(ev){ D.addEventListener(ev, function(){ setTimeout(arm,60) }, true) });
@@ -2307,6 +2368,25 @@ setInterval(function(){
 }, 2200);
 setTimeout(function(){ run() },1600);
 /* preview/export: layout matches the editor; no live pagination inside #cap */
+})();
+</script>
+<script>
+(function(){
+var b=document.getElementById('sumt'),c=document.getElementById('sumc');if(!b||!c)return;
+var on=false;try{on=localStorage.getItem('qs-sum')==='1'}catch(e){}
+function show(v){on=v;c.hidden=!v;b.classList.toggle('on',v);try{localStorage.setItem('qs-sum',v?'1':'0')}catch(e){}}
+b.onclick=function(e){e.stopPropagation();show(!on)};
+document.addEventListener('click',function(e){if(on&&!e.target.closest('#sumw'))show(false)});
+window.__sum=function(){try{
+  var q=0,e=0;A.q.forEach(function(Q){Q.s.forEach(function(sc){sc.i.forEach(function(it){if(it.k==='e')e++;else q++})})});
+  var pg=document.querySelectorAll('#sheets .sheet[data-q="0"]').length||document.querySelectorAll('#sheets .sheet').length;
+  var t=Math.round(q*1.2+e*6);
+  var g=function(i){return document.getElementById(i)};
+  if(g('s-q'))g('s-q').textContent=q; if(g('s-e'))g('s-e').textContent=e;
+  if(g('s-p'))g('s-p').textContent=pg;
+  if(g('s-t'))g('s-t').textContent=(t>=60?(Math.floor(t/60)+'h '+(t%60?t%60+'m':'')):t+'m');
+}catch(err){}};
+show(on);window.__sum();
 })();
 </script>
 </body>
