@@ -566,7 +566,7 @@ const SHW=[['band','Header band'],['logo','Logo'],['dr','Name (EN)'],['ar','Name
 const P=[['Emerald','#0A2A24','#C9A24B','#FBF8F1','#1D2B27'],['Olive','#3F4A2B','#B89B5E','#FAF7EE','#2B2F1E'],['Mocha','#4B3425','#C8A27A','#FBF6F0','#2E2018'],['Burgundy','#4A0F1C','#C9A24B','#FCF8F3','#2A1A1D'],['Pearl','#1A1A1A','#B8963E','#FFFFFF','#222222'],['Stone','#2F2F2F','#A38F6B','#F7F5F0','#2B2B2B'],['Sand','#6B5B45','#C9B38A','#FAF6EE','#3A3226'],['Forest','#1F3D2B','#8A9A5B','#F7F9F4','#1E2A22'],['Cocoa Rose','#5C3A32','#D4A59A','#FDF8F5','#3B2723'],['Copper','#2B2B2B','#B87333','#FAF8F5','#222222'],['Mono','#000000','#8C8C8C','#FFFFFF','#111111'],['Camel','#7A5230','#D6A85F','#FFF9F0','#3A2A1A'],['Sage','#4F6252','#B7A57A','#F8F7F1','#2B3329'],['Espresso','#3B2A20','#C19A6B','#FAF5EE','#2A1D15'],['Slate','#3C4650','#B5A488','#F7F6F3','#252B31'],['Terracotta','#7B3F2B','#E0B07A','#FFF8F1','#3A2118']];
 const FN=['Cormorant Garamond','Playfair Display','Cinzel','Manrope','Inter','Cairo','Tajawal','Amiri'];
 const K='quizstudio-v3';let A,lang='en',sel=null,dg=null,rng,pend,fmEl=null,CQ;
-try{A=JSON.parse(localStorage.getItem(K));lang=localStorage.getItem('qs-lang')||'en'}catch(e){}
+try{A=JSON.parse(localStorage.getItem(K));lang=localStorage.getItem('qs-lang')||'ar'}catch(e){}
 const okState=a=>{try{return !!(a&&Array.isArray(a.q)&&a.q.length>=2&&a.q.length<=4&&a.q.every(Q=>Q&&Q.t&&Q.h&&Q.c&&Q.f&&Array.isArray(Q.s)&&Q.s.every(sc=>sc&&Array.isArray(sc.i)&&sc.i.every(it=>it&&Array.isArray(it.o)))))}catch(e){return false}};
 if(!okState(A))A={q:[D0(),D1()],act:0,view:'both',tools:true,zm:1};
 if(A.view!=='both'&&!((+A.view)>=0&&(+A.view)<A.q.length))A.view='both';if(!(A.act>=0&&A.act<A.q.length))A.act=0;
@@ -1207,9 +1207,9 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   /* ---- rail ---- */
   var rail=el('div',''); rail.id='v3rail';
   rail.innerHTML=[
-    ['1',I.design,'Designs'],['2',I.text,'Text'],['3',I.style,'Style'],['4',I.page,'Page'],
-    ['5',I.add,'Add'],['7',I.fields,'Fields'],['6',I.save,'Export']
-  ].map(function(x){return '<button class="rbtn" data-tab="'+x[0]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+svg(x[1])+'</button>'}).join('')
+    ['1',I.design,'Designs','التصميمات'],['2',I.text,'Text','النص'],['3',I.style,'Style','التنسيق'],['4',I.page,'Page','الصفحة'],
+    ['5',I.add,'Add','إضافة'],['7',I.fields,'Fields','الحقول'],['6',I.save,'Export','تصدير']
+  ].map(function(x){return '<button class="rbtn" data-tab="'+x[0]+'" data-en="'+x[2]+'" data-ar="'+x[3]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+svg(x[1])+'</button>'}).join('')
   +'<div class="rsp"></div><div class="rline"></div>'
   +'<button class="rbtn" data-do="undo" title="Undo" aria-label="Undo">'+svg(I.undo)+'</button>'
   +'<button class="rbtn" data-do="redo" title="Redo" aria-label="Redo">'+svg(I.redo)+'</button>'
@@ -1218,9 +1218,8 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
 
   /* ---- mobile nav ---- */
   var nav=el('div',''); nav.id='v3nav';
-  nav.innerHTML=[
-    ['paper','Paper',I.paper],['1','Design',I.design],['2','Text',I.text],['5','Add',I.add],['6','Save',I.save]
-  ].map(function(x){return '<button data-nav="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('');
+  var NAVL=[['paper','Paper','ورقة',I.paper],['1','Design','تصميم',I.design],['2','Text','نص',I.text],['5','Add','إضافة',I.add],['6','Save','حفظ',I.save]];
+  nav.innerHTML=NAVL.map(function(x){return '<button data-nav="'+x[0]+'" data-en="'+x[1]+'" data-ar="'+x[2]+'">'+svg(x[3])+'<span>'+x[1]+'</span></button>'}).join('');
 
   /* ---- zoom pill ---- */
   var zp=el('div',''); zp.id='v3zoom';
@@ -1237,11 +1236,11 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   if(app){ app.insertBefore(rail,app.firstChild); }
   D.body.appendChild(nav); D.body.appendChild(zp); D.body.appendChild(bg);
 
-  var sheetTitle={1:'Designs',2:'Text',3:'Style',4:'Page',5:'Add',6:'Export',7:'Fields'};
+  var ST={1:['Designs','التصميمات'],2:['Text','النص'],3:['Style','التنسيق'],4:['Page','الصفحة'],5:['Add','إضافة'],6:['Export','تصدير'],7:['Fields','الحقول']};
   function mark(n){
     [].forEach.call(rail.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.dataset.tab==String(n))});
     [].forEach.call(nav.querySelectorAll('[data-nav]'),function(b){b.classList.toggle('on',b.dataset.nav==String(n))});
-    if(sheetTitle[n]) sh.querySelector('b').textContent=sheetTitle[n];
+    if(ST[n]) sh.querySelector('b').textContent=AR?ST[n][1]:ST[n][0];
   }
   function openSheet(n){
     D.body.classList.add('open');
@@ -1260,7 +1259,7 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   nav.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     var k=b.dataset.nav;
-    if(k==='paper'){ closeSheet(); return }
+    if(k==='paper'){ openSheet('4'); return }
     openSheet(k);
   });
   zp.addEventListener('click',function(e){
@@ -1275,12 +1274,12 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   /* ---- start screen ---- */
   var start=el('div',''); start.id='v3start';
   start.innerHTML=
-    '<div class="kick">Quiz Studio</div>'
-   +'<h1>A quieter way to <em>build</em> the paper.</h1>'
+    '<div class="kick" data-en="Quiz Studio" data-ar="استوديو الكويز">Quiz Studio</div>'
+   +'<h1 id="v3h1"></h1>'
    +'<div id="v3cards">'
-   +'<button class="v3card hero" data-act="new"><span class="ic">'+svg(I.add)+'</span><span class="t"><b>Start a new paper</b><span>Blank A4, ready in a second</span></span></button>'
-   +'<button class="v3card" data-act="cont"><span class="ic">'+svg(I.paper)+'</span><span class="t"><b>Continue where you left off</b><span>Your last paper is saved on this device</span></span></button>'
-   +'<button class="v3card" data-act="file"><span class="ic">'+svg(I.save)+'</span><span class="t"><b>Open a saved file</b><span>Restore a JSON backup</span></span></button>'
+   +'<button class="v3card hero" data-act="new"><span class="ic">'+svg(I.add)+'</span><span class="t"><b data-en="Start a new paper" data-ar="ورقة جديدة">Start a new paper</b><span data-en="Blank A4, ready in a second" data-ar="A4 فاضية، جاهزة في ثانية">Blank A4, ready in a second</span></span></button>'
+   +'<button class="v3card" data-act="cont"><span class="ic">'+svg(I.paper)+'</span><span class="t"><b data-en="Continue where you left off" data-ar="كمّل من حيث ما وقفت">Continue where you left off</b><span data-en="Your last paper is saved on this device" data-ar="آخر ورقة محفوظة على الجهاز ده">Your last paper is saved on this device</span></span></button>'
+   +'<button class="v3card" data-act="file"><span class="ic">'+svg(I.save)+'</span><span class="t"><b data-en="Open a saved file" data-ar="افتح ملف محفوظ">Open a saved file</b><span data-en="Restore a JSON backup" data-ar="استرجع نسخة JSON محفوظة">Restore a JSON backup</span></span></button>'
    +'</div>'
    +'<div class="foot">Dr. Sherif Sobhy &nbsp;·&nbsp; <b>Zeyad Elshiekh</b></div>';
   D.body.appendChild(start);
@@ -1297,6 +1296,29 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   var seen=false; try{ seen=sessionStorage.getItem('v3started')==='1' }catch(e){}
   if(seen){ start.classList.add('gone'); if(start.parentNode)start.parentNode.removeChild(start) }
   try{ sessionStorage.setItem('v3started','1') }catch(e){}
+
+  /* ---- language ---- */
+  function curLang(){ var v='ar'; try{ v=localStorage.getItem('qs-lang')||'ar' }catch(e){} return v }
+  function v3tr(){
+    var ar=curLang()==='ar'; AR=ar;
+    [].forEach.call(D.querySelectorAll('[data-en][data-ar]'),function(e){
+      var t=ar?e.dataset.ar:e.dataset.en;
+      if(e.querySelector('svg')){ var sp=e.querySelector('span'); if(sp)sp.textContent=t; e.title=t; e.setAttribute('aria-label',t) }
+      else e.textContent=t;
+    });
+    var h=D.getElementById('v3h1');
+    if(h) h.innerHTML=ar?'طريقة <em>أهدى</em> لبناء الورقة.':'A quieter way to <em>build</em> the paper.';
+    [nav,start,rail,sh].forEach(function(x){ if(x)x.dir=ar?'rtl':'ltr' });
+    var p=D.getElementById('panel'); if(p) p.dir=ar?'rtl':'ltr';
+    var zb=zp.querySelector('.fit'); if(zb) zb.textContent=ar?'ملاءمة':'Fit';
+    var cu=rail.querySelector('.rbtn.on'); mark(cu?cu.dataset.tab:1);
+  }
+  var AR=true;
+  D.addEventListener('click',function(e){
+    var b=e.target.closest('#lg,[data-do="lg"]');
+    if(b) setTimeout(v3tr,30);
+  });
+  v3tr();
 
   /* ---- default open on desktop ---- */
   function sync(){
