@@ -2269,8 +2269,7 @@ var mo=new MutationObserver(function(){ if(!armed||busy) return; armed=false; t=
 function watch(){ var s=D.getElementById('sheets'); if(s&&!s.__pg){ s.__pg=1; mo.observe(s,{childList:true,subtree:true}) } }
 watch(); setInterval(watch,3000);
 setTimeout(function(){ run() },1600);
-var cap=D.getElementById('cap');
-if(cap){ var mo2=new MutationObserver(function(){ if(busy) return; if(cap.innerHTML.trim().length){ busy=true; try{ paginate(cap) }catch(e){} setTimeout(function(){ busy=false },600) } }); mo2.observe(cap,{childList:true}) }
+/* preview/export: layout matches the editor; no live pagination inside #cap */
 })();
 </script>
 </body>
