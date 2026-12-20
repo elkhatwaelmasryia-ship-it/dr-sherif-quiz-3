@@ -522,7 +522,7 @@ html{-webkit-tap-highlight-color:transparent}
 <div class="seg" id="vw"><button data-v="both">Both</button><button data-v="0">Front</button><button data-v="1">Back</button></div>
 <div class="seg" id="zm"><button data-z="-" aria-label="Zoom out">−</button><button data-z="0">Fit</button><button data-z="+" aria-label="Zoom in">+</button></div>
 <button class="bt on" id="tl">Tools</button><button class="bt" id="un" aria-label="Undo">↶</button><button class="bt" id="re" aria-label="Redo">↷</button><button class="bt p" id="pv">Preview</button><button class="bt" id="ct">Controls</button><button class="bt" id="lg">عربي</button></div>
-<div id="sumw"><button id="sumt" aria-label="Paper summary" title="Paper summary">&#9636;</button><div id="sumc" hidden><b>Paper summary</b><div class="sr"><span>Questions</span><b id="s-q">0</b></div><div class="sr"><span>Essay</span><b id="s-e">0</b></div><div class="sr"><span>Pages</span><b id="s-p">0</b></div><div class="sr"><span>Suggested time</span><b id="s-t">0m</b></div></div></div>
+<div id="sumw"><button id="sumt" aria-label="Paper summary" title="Paper summary">&#9636;</button><div id="sumc" hidden><b id="s-h">Paper summary</b><div class="sr"><span id="s-l1">Questions</span><b id="s-q">0</b></div><div class="sr"><span id="s-l2">Essay</span><b id="s-e">0</b></div><div class="sr"><span id="s-l3">Pages</span><b id="s-p">0</b></div><div class="sr"><span id="s-l4">Suggested time</span><b id="s-t">0m</b></div></div></div>
 <div id="app">
 <main id="main"><div id="sheets"></div><div class="sigw"><img id="alk" alt="" hidden><div class="sig">Zeyad Elshiekh</div></div></main>
 <aside id="panel">
@@ -2386,7 +2386,12 @@ window.__sum=function(){try{
   if(g('s-p'))g('s-p').textContent=pg;
   if(g('s-t'))g('s-t').textContent=(t>=60?(Math.floor(t/60)+'h '+(t%60?t%60+'m':'')):t+'m');
 }catch(err){}};
-show(on);window.__sum();
+function lang2(){var ar=false;try{ar=(lang==='ar')}catch(e){}
+ var T=ar?{t:'ملخص الورقة',q:'الأسئلة',e:'المقالي',p:'الصفحات',s:'الزمن المقترح'}:{t:'Paper summary',q:'Questions',e:'Essay',p:'Pages',s:'Suggested time'};
+ var set=function(id,v){var x=document.getElementById(id);if(x)x.textContent=v};
+ set('s-h',T.t);set('s-l1',T.q);set('s-l2',T.e);set('s-l3',T.p);set('s-l4',T.s);}
+var lg=document.getElementById('lg');if(lg)lg.addEventListener('click',function(){setTimeout(lang2,60)});
+lang2();show(on);window.__sum();
 })();
 </script>
 </body>
