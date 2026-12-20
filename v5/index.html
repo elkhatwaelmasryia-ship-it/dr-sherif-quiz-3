@@ -56,19 +56,20 @@ body:not(.tools) .ctl{display:none!important}
 [data-p]:hover{box-shadow:0 0 0 1px var(--ac70)}
 [contenteditable="true"]:focus{box-shadow:0 0 0 2px #3b82f6;background:rgba(59,130,246,.08)}
 .band{background:var(--bandbg);color:var(--bandfg);border-bottom:var(--bandbr);border-radius:var(--bandr);padding:var(--bandp)}
-.bt1{display:flex;align-items:center;gap:16px}
+.bt1{display:flex;align-items:center;gap:16px;padding-bottom:8px}
 .dr{font:600 2.9em/1.05 var(--hf)}
-.ar{font:400 1.62em/1.45 Amiri,serif;color:var(--bandfg2);padding:.06em 0 .14em;display:block}
-.bt2{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 0 9px;border-top:1px solid var(--ac50);font:700 .88em var(--bf);letter-spacing:.28em;text-transform:uppercase;color:var(--bandfg2)}
-.meta{display:flex;gap:12px;margin-top:12px}
+.ar{font:400 1.62em/1.4 Amiri,serif;color:var(--bandfg2);padding:.04em 0 .1em;display:block;margin-top:-.06em}
+.bt2{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:7px 0 9px;border-top:1px solid var(--ac50);font:700 .88em var(--bf);letter-spacing:.28em;text-transform:uppercase;color:var(--bandfg2)}
+.meta{display:flex;gap:12px;margin-top:20px}
 .fld{flex:1;border:1px solid var(--acc);border-radius:8px;padding:4px 16px;background:var(--pw)}
 .fr{display:flex;align-items:flex-end;gap:10px;height:2.3em}
 .lb{font:700 .9em var(--bf);letter-spacing:.18em;text-transform:uppercase;color:var(--pri);min-width:4.5em}
 .fr b{flex:1;border-bottom:1.5px dotted var(--ink55);height:1.5em}
 .mk{width:132px;display:flex;flex-direction:column;background:transparent;border:1.5px solid var(--bn);border-radius:8px;overflow:hidden;color:var(--pri)}
-.ml{text-align:center;background:transparent;color:var(--pri);opacity:.7;padding:5px 0;font:700 .8em var(--bf);letter-spacing:.2em;text-transform:uppercase}
+.ml{background:transparent;color:var(--pri);opacity:.7;padding:0;font:700 .78em var(--bf);letter-spacing:.2em;text-transform:uppercase}
 .mv{flex:1;position:relative;min-height:34px}.mline{display:none}
-.mt{position:absolute;right:10px;bottom:6px;font:600 1.9em/1 var(--hf);color:var(--pri);opacity:.85}
+.mkh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;border-bottom:1px solid var(--ac45)}
+.mt{font:700 1.15em/1 var(--hf);color:var(--pri);opacity:.9;min-width:1.4em;text-align:right}
 .sec{margin-top:1em}.sth{margin-bottom:.5em;position:relative}
 .st{display:inline-block;font:600 2.15em/1.1 var(--hf);color:var(--stc,var(--hc));background:var(--stbg,none);border-bottom:var(--stbb,2px solid var(--acc));padding:var(--stp,0 0 2px);border-radius:var(--str,0)}
 .q{position:relative;margin-bottom:var(--qg,.5em);background:var(--qbg,none);border:var(--qbd,0);border-bottom:var(--qbb,1px solid var(--ac45));padding:var(--qpad,0 0 .5em);border-radius:var(--qr,0);box-shadow:var(--qsh,none)}
@@ -839,7 +840,7 @@ if(t.bs==='double')x+='<div class="in2"></div>';
 if(v('wm'))x+='<div class="wm" aria-hidden="true"></div>';
 if(v('band'))x+=`<div class="band"><div class="bt1">${v('logo')?LOGO(t.pri,t.acc,mx(t.acc,'#ffffff',.65)):''}<div>${v('dr')?ed('h.dr',h.dr,'dr','div'):''}${v('ar')?ed('h.ar',h.ar,'ar','div'):''}</div></div>${v('info')?`<div class="bt2">${ed('h.g',h.g)}${ed('h.qz',h.qz)}${ed('h.sb',h.sb)}</div>`:''}</div>`;
 const fr=[['name','h.name'],['code','h.code'],['grp','h.grp']].filter(a=>v(a[0])).map(a=>`<div class="fr">${ed(a[1],h[a[0]],'lb')}<b></b></div>`).join('');
-if(fr||v('mark'))x+=`<div class="meta">${fr?`<div class="fld">${fr}</div>`:'<div style="flex:1"></div>'}${v('mark')?`<div class="mk">${ed('h.mark',h.mark,'ml','div')}<div class="mv"><svg class="mline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" stroke="var(--acc)" stroke-width="0.6"/></svg>${ed('h.tot',h.tot,'mt')}</div></div>`:''}</div>`;
+if(fr||v('mark'))x+=`<div class="meta">${fr?`<div class="fld">${fr}</div>`:'<div style="flex:1"></div>'}${v('mark')?`<div class="mk"><div class="mkh">${ed('h.mark',h.mark,'ml','div')}<b class="mt"><svg class="mline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" stroke="var(--acc)" stroke-width="0.6"/></svg>${ed('h.tot',h.tot||'5')}</b></div><div class="mv"></div></div>`:''}</div>`;
 const ce=v('cle'),ca=v('cla'),pe=ce?ed('c.en',Q.c.en,'cen','div'):'',pa=ca?ed('c.ar',Q.c.ar,'car','div'):'',clh=(ce||ca)?`<div class="cl"><div class="orn"><u></u><s></s><u></u></div>${t.clo==='ar'?pa+pe:pe+pa}</div>`:'';
 if(t.clp==='top')x+=clh;
 x+='<div class="body">';Q.s.forEach((sec,si)=>{x+=`<div class="sec"><div class="sth">${ed(`s.${si}.t`,sec.t,'st')}<div class="ctl bar2">${bt('addq','+ Question',qi,si)}${bt('dels','Delete section',qi,si)}</div></div>`;sec.i.forEach((it,ii)=>{n++;x+=item(qi,si,ii,n)});x+='</div>'});x+='</div>';
