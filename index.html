@@ -500,6 +500,9 @@ html{-webkit-tap-highlight-color:transparent}
 
 </style>
 <style id="bio-css">
+#sheets .sheet + .sheet{margin-top:20px}
+@media print{#sheets .sheet + .sheet{margin-top:0!important}}
+</style>
 .tpls button{position:relative}
 .tpls button u.bg{position:absolute;right:5px;bottom:20px;width:13px;height:13px;opacity:.45;pointer-events:none;display:block}
 #moreT{margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -831,7 +834,7 @@ const BIO=[
 const EX={};BIO.forEach(function(r,i){EX['bio'+i]={n:r.n,g:r.g,t:r.t,v:r.v}});Object.assign(TPL,EX);
 Object.keys(TPL).forEach(k=>{const tp=TPL[k],t=tp.t,v=tp.v,sol=!/transparent/.test(v.bandbg),b=document.createElement('button');b.dataset.k=k;if(EX[k])b.dataset.more='1';
 b.innerHTML=`<svg viewBox="0 0 54 76"><rect x=".7" y=".7" width="52.6" height="74.6" rx="${v.sr?6:1}" fill="${t.paper}" stroke="${t.bs==='none'?'#ccc':t.pri}" stroke-width="1.4"/><rect x="5" y="6" width="44" height="${sol?13:3}" rx="${v.bandr&&v.bandr!=='0'?4:1}" fill="${sol?t.pri:t.acc}"/>${[27,37,47,57].map(y=>`<rect x="6" y="${y}" width="42" height="7" rx="2" fill="${v.qbd?'#fff':'none'}" stroke="${v.qbd?t.acc:'none'}" stroke-width=".6"/><rect x="9" y="${y+2.5}" width="22" height="1.8" fill="${t.pri}"/>`).join('')}</svg><i style="font-style:normal">${tp.n}</i>${EX[k]&&EX[k].g?`<u class="bg">${sciSvg(EX[k].g,'currentColor')}</u>`:''}`;
-b.onclick=()=>{Object.assign(S.t,tp.t,{tpl:k,bn:'',hc:'',qc:'',nc:''});R();sync();save()};$('#tpls').appendChild(b)});
+b.onclick=()=>{try{Object.assign(S.t,tp.t,{tpl:k,bn:'',hc:'',qc:'',nc:''});R();sync();T();fitAll();save()}catch(e){try{T();fitAll();sync()}catch(_){}}};$('#tpls').appendChild(b)});
 (function(){var more=document.createElement('button');more.id='moreT';more.className='b';more.dataset.en='More designs';more.textContent='المزيد من التصاميم';try{AR['More designs']='المزيد من التصاميم'}catch(e){}
 var box=document.createElement('div');box.className='tpls';box.id='tpls2';box.style.display='none';
 $$('#tpls [data-more]').forEach(function(x){box.appendChild(x)});
