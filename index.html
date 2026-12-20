@@ -2126,6 +2126,7 @@ window.__optimize2=function(qi){
     var wide=[].slice.call(body.querySelectorAll('.q,.ops,.fig,.slot'));
     for(var i=0;i<wide.length;i++){ var r=wide[i].getBoundingClientRect(); if(r.right>bb.right-1.5||r.left<bb.left-1.5) return false }
     return true }
+  var oq=t.qs, olh=t.lh, oqg=t.qg;
   var mn=Math.max(8,t.min||10), best=mn, s=mn;
   set(s,1.42,.4);
   if(!fits()){
@@ -2141,6 +2142,12 @@ window.__optimize2=function(qi){
   set(best,lh,qg);
   while(qg<1.55){ var nq=Math.round((qg+0.1)*100)/100; set(best,lh,nq); if(!fits()) break; qg=nq }
   set(best,lh,qg);
+  if(best<10){
+    Object.assign(t,{qs:oq,lh:olh,qg:oqg});
+    el.style.zoom=z;
+    if(sc0) el.style.setProperty('--sc',sc0); else el.style.removeProperty('--sc');
+    try{ if(typeof optimize==='function'){ optimize(qi); return {fallback:1} } }catch(e){}
+  }
   Object.assign(t,{fit:1,qs:best,os:best-1,lh:+lh.toFixed(2),qg:+qg.toFixed(1)});
   el.style.zoom=z;
   if(sc0) el.style.setProperty('--sc',sc0); else el.style.removeProperty('--sc');
