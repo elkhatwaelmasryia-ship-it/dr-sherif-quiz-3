@@ -1754,11 +1754,11 @@ window.V3GUIDES=1;
 </script>
 
 <style>
-#nxpad{position:fixed;left:0;top:0;z-index:2147482990;display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:2px;padding:6px;background:#111214;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.07);touch-action:none;user-select:none;-webkit-user-select:none}
+#nxpad{position:fixed;left:0;top:0;z-index:2147482990;display:none;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:1px;padding:5px;background:rgba(10,42,36,.80);border:1px solid rgba(201,162,75,.42);border-radius:17px;box-shadow:0 10px 26px rgba(8,20,18,.30);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:none;user-select:none;-webkit-user-select:none}
 #nxpad.on{display:grid}
-#nxpad b{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.32);font:700 9px/1 system-ui;letter-spacing:.1em}
-#nxpad button{border:0;background:transparent;color:#fff;font:600 15px/1 system-ui;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .12s ease}
-#nxpad button:active,#nxpad button.hit{background:rgba(255,255,255,.24);transform:scale(.93)}
+#nxpad b{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;color:rgba(201,162,75,.65);font:700 7.5px/1 system-ui;letter-spacing:.12em}
+#nxpad button{border:0;background:transparent;color:#f4efe4;font:600 13px/1 system-ui;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s ease,transform .12s ease}
+#nxpad button:active,#nxpad button.hit{background:rgba(201,162,75,.26);transform:scale(.93)}
 #nxpad button svg{width:17px;height:17px;fill:currentColor;display:block}
 #nxpad .ic-unlock{display:none}
 #nxpad.locked .ic-lock{display:none}
@@ -1768,11 +1768,11 @@ window.V3GUIDES=1;
 #nxpad button[data-nx="l"]{grid-column:1;grid-row:2}
 #nxpad button[data-nx="r"]{grid-column:3;grid-row:2}
 #nxpad button[data-nx="d"]{grid-column:2;grid-row:3}
-#nxpad button[data-nx="lk"]{grid-column:1;grid-row:1;color:rgba(255,255,255,.62)}
+#nxpad button[data-nx="lk"]{grid-column:1;grid-row:1;color:#c9a24b}
 #nxpad.solo{display:flex;padding:5px;border-radius:16px}
 #nxpad.solo button[data-nx]{display:none}
 #nxpad.solo b{display:none}
-#nxpad.solo button[data-nx="lk"]{display:flex;width:46px;height:46px}
+#nxpad.solo button[data-nx="lk"]{display:flex;width:42px;height:42px}
 @media print{#nxpad{display:none!important}}
 </style>
 <div id="nxpad" aria-label="Move">
