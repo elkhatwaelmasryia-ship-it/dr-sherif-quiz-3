@@ -2020,9 +2020,7 @@ setTimeout(function(){applyLocks();clampAll()},3000);
 
 <style>
 body.nofoot .pwby{display:none!important}
-#footrow{display:block;width:100%;text-align:start;margin:10px 0 2px;padding:9px 11px;border:1px solid rgba(128,128,128,.26);border-radius:11px;background:transparent;color:inherit;opacity:.6;font:500 11.5px/1.25 system-ui;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#footrow:active{opacity:.95}
-#footrow b{font-weight:700;opacity:1}
+#footbtn.off{opacity:.5}
 #fmodal{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;background:rgba(8,10,12,.58);padding:20px}
 #fmodal.on{display:flex}
 #fmodal .fcard{width:100%;max-width:320px;background:#15171a;color:#fff;border-radius:18px;padding:18px 16px 14px;box-shadow:0 24px 60px rgba(0,0,0,.5);font:500 13px/1.4 system-ui,-apple-system,sans-serif;direction:ltr;text-align:left}
@@ -2034,15 +2032,15 @@ body.nofoot .pwby{display:none!important}
 #fmodal .ok{background:#C08B4A;color:#17110a}
 #fmodal .no{background:rgba(255,255,255,.1);color:#fff}
 #fmodal .err{color:#ff9b9b;font-size:11px;margin-top:8px;min-height:14px}
-@media print{#footrow,#fmodal{display:none!important}}
+@media print{#fmodal{display:none!important}}
 </style>
 <div id="fmodal" aria-hidden="true">
 <div class="fcard">
-<h4>Footer line</h4>
-<p>Enter the password to hide or show the academy line.</p>
-<input id="fpw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••••" aria-label="Password">
+<h4>Hide footer line</h4>
+<p>Enter the password to hide the academy line. It comes back with one tap.</p>
+<input id="fpw" type="password" inputmode="numeric" autocomplete="off" placeholder="********" aria-label="Password">
 <div class="err" id="ferr"></div>
-<div class="frow"><button type="button" class="no" id="fno">Cancel</button><button type="button" class="ok" id="fok">OK</button></div>
+<div class="frow"><button type="button" class="no" id="fno">Cancel</button><button type="button" class="ok" id="fok">Hide</button></div>
 </div>
 </div>
 <script>
@@ -2050,13 +2048,17 @@ body.nofoot .pwby{display:none!important}
 var D=document, PW='20102010', last='';
 function q(s,r){return (r||D).querySelector(s)}
 function persist(){try{save()}catch(e){}}
-function label(){
-  var b=q('#footrow'); if(!b) return;
-  var on=true; try{ on=(A.foot!==0) }catch(e){}
-  var t='Footer line: '+(on?'On':'Off');
-  if(t!==last){ last=t; b.innerHTML='Footer line: <b>'+(on?'On':'Off')+'</b>' }
+function isOn(){ try{ return A.foot!==0 }catch(e){ return true } }
+function apply(){
+  var on=isOn();
+  try{ D.body.classList.toggle('nofoot', !on) }catch(e){}
+  var b=q('#footbtn');
+  if(b){
+    var t=on?'Footer':'Footer off';
+    if(t!==last){ last=t; b.textContent=t; b.dataset.en=t; b.classList.toggle('off',!on) }
+  }
 }
-function apply(){ try{ D.body.classList.toggle('nofoot', A.foot===0) }catch(e){} label() }
+function setFoot(v){ try{ A.foot=v }catch(e){} persist(); apply() }
 function open(){
   var m=q('#fmodal'); if(!m) return;
   m.classList.add('on'); m.setAttribute('aria-hidden','false');
@@ -2067,22 +2069,23 @@ function close(){ var m=q('#fmodal'); if(!m) return; m.classList.remove('on'); m
 function submit(){
   var v=(q('#fpw').value||'').trim();
   if(v!==PW){ q('#ferr').textContent='Wrong password'; q('#fpw').value=''; return }
-  try{ A.foot=(A.foot===0)?1:0 }catch(e){}
-  persist(); apply(); close();
+  setFoot(0); close();
 }
+function tap(){ if(isOn()) open(); else setFoot(1) }
 function inject(){
-  var tp=q('.tp[data-tp="4"]'); if(!tp) return;
-  if(tp.querySelector('#footrow')) return;
-  var b=D.createElement('button'); b.type='button'; b.id='footrow';
-  b.innerHTML='Footer line: <b>On</b>';
-  b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open() });
-  tp.appendChild(b);
-  label();
+  var top=D.getElementById('top'); if(!top) return;
+  if(D.getElementById('footbtn')) return;
+  var re=D.getElementById('re');
+  var b=D.createElement('button'); b.type='button'; b.className='bt'; b.id='footbtn'; b.textContent='Footer'; b.dataset.en='Footer';
+  b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); tap() });
+  if(re&&re.parentNode===top){ top.insertBefore(b,re.nextSibling) } else { top.appendChild(b) }
+  apply();
 }
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t&&t.id==='fok'){ e.preventDefault(); submit(); return }
-  if(t&&t.id==='fno'){ e.preventDefault(); close(); return }
+  if(!t) return;
+  if(t.id==='fok'){ e.preventDefault(); submit(); return }
+  if(t.id==='fno'){ e.preventDefault(); close(); return }
   var m=q('#fmodal');
   if(m&&m.classList.contains('on')&&t===m){ close() }
 },true);
@@ -2093,8 +2096,10 @@ document.addEventListener('keydown',function(e){
 },true);
 setInterval(inject,700);
 setInterval(apply,900);
-setTimeout(apply,400); setTimeout(apply,1500);
+setTimeout(function(){inject();apply()},300);
+setTimeout(function(){inject();apply()},1600);
 })();
 </script>
+
 </body>
 </html>
