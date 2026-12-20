@@ -776,7 +776,7 @@ function R(){const vis=A.view==='both'?A.q.map((_,i)=>i):[Math.max(0,Math.min(+A
 $('#sheets').innerHTML=vis.map(i=>`<div class="wrap"><div class="cap ctl"></div>${sheet(i)}${A.optHide?'':`<div class="optw"><button class="bt p" data-opt="${i}">Optimize</button> <button class="b" data-opth="1">Hide</button></div>`}</div>`).join('');T();fitAll();tr();Z();markSel();
 buildVW();syncNew();document.body.classList.toggle('tools',A.tools!==false);$('#tl').classList.toggle('on',A.tools!==false)}
 function sync(){const t=S.t;$$('#panel [data-t]').forEach(el=>{const v=t[el.dataset.t];if(el.type==='checkbox')el.checked=v!==0;else el.value=(v!==''&&v!=null)?v:(el.dataset.d?(el.dataset.t==='nc'?t.acc:t[el.dataset.d]):'')});
-$$('#shw input').forEach(c=>c.checked=c.dataset.sh==='sig'?t.sh.sig===1:t.sh[c.dataset.sh]!==0);$('#edn').textContent=L(A.act?'Back':'Front');$$('#tpls button').forEach(b=>b.classList.toggle('on',b.dataset.k===t.tpl));$('#optshow').checked=!A.optHide;$('#lgshow').checked=!A.hideLogo}
+$$('#shw input').forEach(c=>c.checked=c.dataset.sh==='sig'?t.sh.sig===1:t.sh[c.dataset.sh]!==0);$('#edn').textContent=L(A.act?'Back':'Front');$$('.tpls button').forEach(b=>b.classList.toggle('on',b.dataset.k===t.tpl));$('#optshow').checked=!A.optHide;$('#lgshow').checked=!A.hideLogo}
 function tr(){const ar=lang==='ar';$('#panel').dir=ar?'rtl':'ltr';
 $$('#top button:not(#lg),#fab,#panel span:not(#fitst),#panel button,#panel option,#panel p,#panel b:not(#edn),.ctl button,.optw button,.tpls i').forEach(el=>{if(el.children.length)return;if(!el.dataset.en)el.dataset.en=el.textContent.trim();el.textContent=ar?(AR[el.dataset.en]||el.dataset.en):el.dataset.en});
 $('#lg').textContent=ar?'English':'عربي';$('#edn').textContent=L(A.act?'Back':'Front')}
