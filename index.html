@@ -1602,7 +1602,7 @@ window.V3GUIDES=1;
     var it=itemOf(curF), sh=sheetOf(curF); if(!it||!sh) return;
     var pw=paperW(sh)||794;
     pct=Math.max(10,Math.min(100,pct));
-    it.iw=Math.round(pw*pct/100);
+    it.iw=Math.min(Math.round(pw*pct/100),Math.round(pw-40));
     $('#dpct').textContent=pct+'%';
     render(); save();
   }
@@ -1683,7 +1683,8 @@ window.V3GUIDES=1;
       fi.appendChild(row);
     });
   }
-  setInterval(hFields,1200);
+  setInterval(hFields,300);
+  new MutationObserver(function(){ hFields() }).observe(D.body,{subtree:true,childList:true});
 
   /* ---------- E. separators toggle in the Page tab ---------- */
   try{ if(A&&A.sep) D.body.classList.add('seqp') }catch(e){}
