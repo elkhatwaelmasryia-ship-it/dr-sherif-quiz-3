@@ -1534,10 +1534,13 @@ setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href
   D.body.appendChild(dock);
 
   var curF=null;
-  D.addEventListener('click',function(e){
-    var f=e.target.closest('#sheets .fig[data-f]');
-    if(f){ curF=f.dataset.f; setTimeout(sync,60) }
-  },true);
+  function pick(e){
+    var f=e.target.closest&&e.target.closest('#sheets .fig[data-f]');
+    if(f){ curF=f.dataset.f; setTimeout(sync,80); setTimeout(sync,320) }
+    else if(!(e.target.closest&&e.target.closest('#imbar,#imdock'))) setTimeout(sync,120);
+  }
+  D.addEventListener('pointerdown',pick,true);
+  D.addEventListener('click',pick,true);
   function frameOn(){ var fr=D.getElementById('imframe'); return !!(fr && fr.style.display==='block') }
   function sync(){
     if(!curF || !frameOn()){ dock.hidden=true; return }
