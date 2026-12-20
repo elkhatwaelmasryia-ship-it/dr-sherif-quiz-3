@@ -2231,41 +2231,55 @@ setTimeout(wire,400);
 <script>
 (function(){
 var D=document, busy=false, t=0;
+function clonePage(page){
+  var nx=page.cloneNode(true);
+  nx.setAttribute('data-cont','1');
+  var nb=nx.querySelector('.body');
+  if(nb) nb.innerHTML='';
+  [].slice.call(nx.querySelectorAll('.stk')).forEach(function(n){ n.parentNode.removeChild(n) });
+  page.parentNode.insertBefore(nx, page.nextSibling);
+  return {el:nx, body:nx.querySelector('.body')};
+}
 function paginate(root){
   if(!root) return 0;
   var made=0;
-  var sheets=[].slice.call(root.querySelectorAll('.sheet'));
-  sheets.forEach(function(sh){
-    if(made>18) return;
-    var page=sh;
-    for(var pass=0;pass<12;pass++){
+  [].slice.call(root.querySelectorAll('.sheet')).forEach(function(start){
+    var page=start;
+    for(var pass=0; pass<15; pass++){
+      if(made>24) return;
       var body=page.querySelector('.body'), bot=page.querySelector('.bot');
-      if(!body||!bot) return;
+      if(!body||!bot) break;
       var lim=bot.getBoundingClientRect().top;
-      var qs=[].slice.call(body.querySelectorAll('.q'));
-      if(!qs.length) return;
+      var secs=[].slice.call(body.children).filter(function(n){ return n.classList && n.classList.contains('sec') });
+      if(!secs.length) break;
       var cut=-1;
-      for(var i=0;i<qs.length;i++){ if(qs[i].getBoundingClientRect().bottom>lim-2){ cut=i; break } }
-      if(cut<=0) return;
-      var nx=page.cloneNode(true);
-      nx.setAttribute('data-cont','1');
-      var nb=nx.querySelector('.body'); if(!nb) return;
-      nb.innerHTML='';
-      [].slice.call(nx.querySelectorAll('.stk')).forEach(function(n){ n.parentNode.removeChild(n) });
-      page.parentNode.insertBefore(nx, page.nextSibling);
-      qs.slice(cut).forEach(function(q){ nb.appendChild(q) });
-      made++;
-      page=nx;
+      for(var i=0;i<secs.length;i++){ if(secs[i].getBoundingClientRect().bottom > lim-2){ cut=i; break } }
+      if(cut<0) break;
+      if(cut>0){
+        var a=clonePage(page); if(!a.body) break;
+        secs.slice(cut).forEach(function(s){ a.body.appendChild(s) });
+        made++; page=a.el; continue;
+      }
+      var qs=[].slice.call(secs[0].querySelectorAll('.q'));
+      var k=-1;
+      for(var j=0;j<qs.length;j++){ if(qs[j].getBoundingClientRect().bottom > lim-2){ k=j; break } }
+      if(k<=0) break;
+      var b=clonePage(page); if(!b.body) break;
+      var hdr=secs[0].cloneNode(true);
+      [].slice.call(hdr.querySelectorAll('.q')).forEach(function(q){ q.parentNode.removeChild(q) });
+      b.body.appendChild(hdr);
+      qs.slice(k).forEach(function(q){ hdr.appendChild(q) });
+      made++; page=b.el;
     }
   });
   return made;
 }
 window.__paginate=paginate;
 function run(){ if(busy) return; var s=D.getElementById('sheets'); if(!s) return; busy=true; try{ paginate(s) }catch(e){} setTimeout(function(){ busy=false },600); }
-var armed=true, t=0;
-function arm(){ armed=true; if(t) clearTimeout(t); t=setTimeout(function(){ t=0; run() },400) }
+var armed=true, tt=0;
+function arm(){ armed=true; if(tt) clearTimeout(tt); tt=setTimeout(function(){ tt=0; run() },400) }
 ['click','input','change','keydown'].forEach(function(ev){ D.addEventListener(ev, function(){ setTimeout(arm,60) }, true) });
-var mo=new MutationObserver(function(){ if(!armed||busy) return; armed=false; t=setTimeout(function(){ t=0; run() },400) });
+var mo=new MutationObserver(function(){ if(!armed||busy) return; armed=false; tt=setTimeout(function(){ tt=0; run() },400) });
 function watch(){ var s=D.getElementById('sheets'); if(s&&!s.__pg){ s.__pg=1; mo.observe(s,{childList:true,subtree:true}) } }
 watch(); setInterval(watch,3000);
 setTimeout(function(){ run() },1600);
